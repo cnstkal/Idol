@@ -1,10 +1,9 @@
 /* 그림 자리. assets 폴더에 정해진 이름의 PNG를 넣으면 자동으로 쓰이고, 없으면 임시 도트가 나온다.
-   assets/characters/<id>_<b|g>.png       예: vet_b.png (보이그룹 서도윤), vet_g.png (걸그룹 서하린)
-   assets/characters/<id>_<b|g>_<표정>.png  표정: happy sad angry surprise (선택)
-   assets/characters/boss.png, chief.png   대표님, 과장님 (표정도 같은 방식)
-   assets/bg/<이름>.png                     office basement stage street home hall */
+   assets/characters/<id>.png         예: eungyeol.png
+   assets/characters/<id>_<표정>.png   표정: happy sad angry surprise (선택)
+   assets/bg/<이름>.png               배경. 목록은 README */
 const ART = { missing: new Set() };
-const NPC = { boss: { hair: '#4a4a52', skin: '#edc4a4', top: '#6b5a48' }, chief: { hair: '#332a30', skin: '#ffe2d2', top: '#3d6b5f' } };
+const NPC = { boss: { hair: '#4a4a52', skin: '#edc4a4', top: '#6b5a48' }, chief: { hair: '#332a30', skin: '#ffe2d2', top: '#3d6b5f' }, designer: { hair: '#5a3f2e', skin: '#f3d0b4', top: '#d9a13b' }, senior: { hair: '#c9ccd8', skin: '#ffe9dd', top: '#1c1d3a' }, '할머니': { hair: '#d5d5da', skin: '#e8bf9f', top: '#b5527a' } };
 
 function placeholder(look, mood) {
   const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
@@ -14,7 +13,7 @@ function placeholder(look, mood) {
 function sprite(id, mood) {
   const c = cand(id), look = c ? c.look : NPC[id];
   if (!look) return '';
-  const base = `assets/characters/${c ? `${id}_${S && S.gender === 'g' ? 'g' : 'b'}` : id}`;
+  const base = `assets/characters/${id === '할머니' ? 'grandma' : id}`;
   const files = [mood && `${base}_${mood}.png`, `${base}.png`].filter(f => f && !ART.missing.has(f));
   const img = files.length ? `<img src="${files[0]}" data-next="${files[1] || ''}" alt="" onload="this.parentNode.classList.add('has')" onerror="artFail(this)">` : '';
   return `<span class="sprite">${placeholder(look, mood)}${img}</span>`;

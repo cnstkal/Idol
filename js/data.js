@@ -3,47 +3,27 @@ const STATS = { vo: '보컬', da: '댄스', st: '끼', vi: '비주얼' };
 
 // look: 임시 도트 색 / s: 시작 능력치 / g: 성장 배율(숨은 잠재력)
 const CANDIDATES = [
-  { id: 'vet', b: '서도윤', g_: '서하린', age: 22, tag: '7년 차 연습생', perk: '맏이: 팀워크가 더 빨리 오른다',
-    intro: '대형 기획사 데뷔조에서 세 번 떨어졌다. 기본기는 완벽한데, 웃질 않는다.',
-    s: { vo: 44, da: 50, st: 26, vi: 40 }, g: { vo: 1, da: 1, st: .9, vi: 1 }, mental: 48,
-    look: { hair: '#2b2430', skin: '#ffe0cf' } },
-  { id: 'face', b: '강태오', g_: '강유나', age: 19, tag: '길거리 캐스팅', perk: '센터상: 센터로 세우면 인지도 상승 1.5배',
-    intro: '대표님이 편의점 앞에서 데려왔다. 얼굴이 곧 개연성. 노래는… 앞으로가 기대된다.',
-    s: { vo: 12, da: 18, st: 30, vi: 74 }, g: { vo: 1.15, da: 1.1, st: 1, vi: 1 }, mental: 70,
-    look: { hair: '#6d4632', skin: '#fff0e6' } },
-  { id: 'voice', b: '문시우', g_: '문소이', age: 20, tag: '버스킹 보컬', perk: '음색: 곡 평가가 더 높게 나온다',
-    intro: '지하철역 앞에서 노래하던 목소리. 카메라만 켜면 얼어붙는다.',
-    s: { vo: 66, da: 16, st: 18, vi: 38 }, g: { vo: 1.2, da: .85, st: .9, vi: 1 }, mental: 52,
-    look: { hair: '#8a8fa8', skin: '#ffe6d8' } },
-  { id: 'dance', b: '백한결', g_: '백지아', age: 23, tag: '스트릿 댄서', perk: '안무 디렉팅: 멤버 전원 댄스 성장 +15%',
-    intro: '배틀 우승만 여섯 번. 알바 세 개를 뛰면서도 연습은 안 빠진다.',
-    s: { vo: 20, da: 70, st: 36, vi: 34 }, g: { vo: .85, da: 1.2, st: 1, vi: .95 }, mental: 64,
-    look: { hair: '#1d2233', skin: '#eec3a4' } },
-  { id: 'global', b: '레오', g_: '미아', age: 21, tag: 'LA에서 온 래퍼', perk: '글로벌: 팬 증가 +15%',
-    intro: '한국어는 드라마로 배웠다. 사극으로 배웠다는 게 문제다.',
-    s: { vo: 30, da: 34, st: 52, vi: 44 }, g: { vo: 1, da: 1, st: 1.1, vi: 1 }, mental: 66,
-    look: { hair: '#f2c96b', skin: '#f7d2b5' } },
-  { id: 'maker', b: '남준서', g_: '남다은', age: 18, tag: '방구석 작곡가', perk: '자작곡: 컴백 때 직접 쓴 곡이 후보로 나온다',
-    intro: '헤드폰을 벗은 모습을 아무도 못 봤다. 지원서 자기소개란엔 음원 링크 하나.',
-    s: { vo: 40, da: 20, st: 14, vi: 36 }, g: { vo: 1.1, da: .95, st: .95, vi: 1.05 }, mental: 56,
-    look: { hair: '#3b2a4a', skin: '#ffe9dd' } },
-  { id: 'fun', b: '오하람', g_: '오하람', age: 20, tag: '숏폼 크리에이터', perk: '예능 치트키: 예능 출연 효과 1.5배',
-    intro: '구독자 3만 명. 오디션장에서 대표님 성대모사를 했고, 대표님이 제일 크게 웃었다.',
-    s: { vo: 26, da: 30, st: 68, vi: 30 }, g: { vo: 1, da: 1, st: 1.15, vi: 1 }, mental: 74,
-    look: { hair: '#d0643c', skin: '#ffdcc4' } },
-  { id: 'actor', b: '정은호', g_: '정은채', age: 21, tag: '아역 배우 출신', perk: '아는 얼굴: 시작 인지도 +8',
-    intro: '열 살 때 국민 조카였다. 다들 "어, 걔 아니야?"까지만 말하고 이름은 모른다.',
-    s: { vo: 34, da: 26, st: 46, vi: 54 }, g: { vo: 1, da: 1, st: 1, vi: 1.05 }, mental: 50,
-    look: { hair: '#54382c', skin: '#ffe4d4' } },
+  { id: 'eungyeol', name: '차은결', born: '06', tag: '리더, 메인댄서', s: { vo: 34, da: 58, st: 34, vi: 66 }, g: { vo: 1, da: 1.15, st: 1, vi: 1 }, mental: 72, look: { hair: '#2b2430', skin: '#f7d8c0' } },
+  { id: 'taegeon', name: '오태건', born: '07', tag: '길거리 캐스팅, 래퍼', s: { vo: 12, da: 18, st: 34, vi: 60 }, g: { vo: 1.1, da: 1.05, st: 1.1, vi: 1 }, mental: 64, look: { hair: '#6d4632', skin: '#eec3a4' } },
+  { id: 'hajun', name: '민하준', born: '08', tag: '버스킹 출신, 메인보컬', s: { vo: 58, da: 14, st: 16, vi: 38 }, g: { vo: 1.2, da: .85, st: .9, vi: 1 }, mental: 50, look: { hair: '#8a8fa8', skin: '#ffe6d8' } },
+  { id: 'yuchan', name: '백유찬', born: '08', tag: '댄스부 부장', s: { vo: 20, da: 46, st: 30, vi: 34 }, g: { vo: .95, da: 1.1, st: 1, vi: 1 }, mental: 62, look: { hair: '#1d2233', skin: '#eec3a4' } },
+  { id: 'doha', name: '남도하', born: '09', tag: '방구석 작곡가', s: { vo: 36, da: 14, st: 12, vi: 36 }, g: { vo: 1.1, da: .95, st: .95, vi: 1.05 }, mental: 54, look: { hair: '#3b2a4a', skin: '#ffe9dd' } },
+  { id: 'udam', name: '고우담', born: '09', tag: '분위기 담당', s: { vo: 24, da: 26, st: 58, vi: 28 }, g: { vo: 1, da: 1, st: 1.15, vi: 1 }, mental: 74, look: { hair: '#d0643c', skin: '#ffdcc4' } },
+  { id: 'sebin', name: '임세빈', born: '10', tag: '막내', s: { vo: 24, da: 28, st: 30, vi: 46 }, g: { vo: 1.1, da: 1.1, st: 1.1, vi: 1.05 }, mental: 52, look: { hair: '#a8583e', skin: '#fff0e6' } },
+  { id: 'ijun', name: '서이준', born: '07', tag: '대형 연습생 출신', s: { vo: 46, da: 50, st: 24, vi: 48 }, g: { vo: 1, da: 1, st: .9, vi: 1 }, mental: 44, look: { hair: '#f2c96b', skin: '#ffe0cf' } },
+  { id: 'haeyul', name: '정해율', born: '08', tag: '연습생', s: { vo: 40, da: 36, st: 34, vi: 52 }, g: { vo: 1, da: 1, st: 1, vi: 1 }, mental: 60, look: { hair: '#54382c', skin: '#ffe4d4' } },
 ];
 
+// 챌린지를 유일하게 받아준 선배. 이름을 바꾸려면 여기만 고치면 된다
+const SENIOR = { group: '블랙마스트', name: '성하' };
+
 const PLANS = {
-  vocal: { t: '보컬 레슨', s: '보컬', stat: 'vo', cond: -10, mental: -3, cost: 20 },
-  dance: { t: '댄스 레슨', s: '댄스', stat: 'da', cond: -13, mental: -3, cost: 20 },
-  charm: { t: '표정·입담 연습', s: '끼', stat: 'st', cond: -7, mental: -2, cost: 15 },
-  visual: { t: '비주얼 관리', s: '비주얼', stat: 'vi', cond: -4, mental: -4, cost: 30 },
+  vocal: { t: '보컬 레슨', s: '보컬', stat: 'vo', cond: -10, mental: -3, cost: 12 },
+  dance: { t: '댄스 레슨', s: '댄스', stat: 'da', cond: -13, mental: -3, cost: 12 },
+  charm: { t: '표정·입담 연습', s: '끼', stat: 'st', cond: -7, mental: -2, cost: 12 },
+  visual: { t: '비주얼 관리', s: '비주얼', stat: 'vi', cond: -4, mental: -4, cost: 18 },
   live: { t: '라이브 방송', s: '라방', debut: 1, cond: -6, mental: -2, cost: 0 },
-  show: { t: '예능 출연', s: '예능', debut: 1, cond: -11, mental: -4, cost: 0 },
+  promo: { t: '발로 뛰는 홍보', s: '홍보', debut: 1, cond: -11, mental: -4, cost: 0 },
   gig: { t: '행사 뛰기', s: '행사', debut: 1, cond: -16, mental: -4, cost: 0 },
   rest: { t: '휴식', s: '휴식', cond: 32, mental: 12, cost: 0 },
 };
@@ -60,7 +40,7 @@ const ACTIONS = {
 const PERKS = {
   master: { t: '홈마 출신', d: '대포 카메라와 보정 실력. 콘텐츠 올리기 효과 1.6배.' },
   army: { t: '총공 팀장 출신', d: '새벽 스트리밍의 지휘관. 활동 때 팬 증가 +20%.' },
-  eye: { t: '떡잎 감별사', d: '데뷔 전부터 알아본 애들은 다 떴다. 오디션에서 잠재력이 보이고 성장 +10%.' },
+  eye: { t: '떡잎 감별사', d: '데뷔 전부터 알아본 애들은 다 떴다. 멤버들의 성장 속도 +10%.' },
 };
 
 const CONCEPTS = {
@@ -79,7 +59,7 @@ const SONGS = [
   { id: 's5', t: '해파리', c: 'dream', q: 78, cost: 320, d: '물속에서 듣는 것 같은 보컬 라인. 가창력이 필수.' },
   { id: 's6', t: '잠꼬대', c: 'dream', q: 64, cost: 140, d: '조용히 좋다. 조용히 묻힐 수도 있다.' },
   { id: 's7', t: '배째', c: 'hiphop', q: 73, cost: 240, d: '제목부터 챌린지각. 훅이 귀에서 안 나간다.' },
-  { id: 's8', t: '정산표', c: 'hiphop', q: 67, cost: 160, d: '중소의 한이 담긴 가사. 과장님이 울었다.' },
+  { id: 's8', t: '정산표', c: 'hiphop', q: 67, cost: 160, d: '중소의 한이 담긴 가사. 한 과장님이 울었다.' },
   { id: 's9', t: '공중전화', c: 'retro', q: 76, cost: 290, d: '엄마 세대와 딸 세대를 동시에 노린 시티팝.' },
   { id: 's10', t: '롤러장', c: 'retro', q: 61, cost: 110, d: '신나긴 한데 어디서 들어본 것 같다. 표절은 아니다. 확인했다.' },
 ];
@@ -90,5 +70,6 @@ const MVS = [
   { t: '세트 제작 풀 프로덕션', d: '대표님이 손을 떨며 결재한다', cost: 1300, v: 16 },
 ];
 
-const LAST_WEEK = 40;
-const RELEASE_WEEKS = [16, 26, 36];
+// 한 턴은 약 2주. 1턴 = 2026년 9월 전반, 32턴 = 2027년 12월 후반
+const LAST_TURN = 32;
+const RELEASE_TURNS = [14, 25];
