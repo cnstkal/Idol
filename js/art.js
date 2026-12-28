@@ -1,0 +1,35 @@
+/* 그림 자리. assets 폴더에 정해진 이름의 PNG를 넣으면 자동으로 쓰이고, 없으면 임시 도트가 나온다.
+   assets/characters/<id>_<b|g>.png       예: vet_b.png (보이그룹 서도윤), vet_g.png (걸그룹 서하린)
+   assets/characters/<id>_<b|g>_<표정>.png  표정: happy sad angry surprise (선택)
+   assets/characters/boss.png, chief.png   대표님, 과장님 (표정도 같은 방식)
+   assets/bg/<이름>.png                     office basement stage street home hall */
+const ART = { missing: new Set() };
+const NPC = { boss: { hair: '#4a4a52', skin: '#edc4a4', top: '#6b5a48' }, chief: { hair: '#332a30', skin: '#ffe2d2', top: '#3d6b5f' } };
+
+function placeholder(look, mood) {
+  const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  const ink = '#1c1d3a', mouth = { happy: r(7, 11, 2, 1, '#c8324a'), sad: r(7, 11, 2, 1, ink), angry: r(6, 11, 4, 1, ink), surprise: r(7, 10, 2, 2, '#c8324a') }[mood] || r(7, 11, 2, 1, '#b06a5a');
+  return `<svg viewBox="0 0 16 18" shape-rendering="crispEdges" aria-hidden="true">${r(3, 2, 10, 9, look.hair)}${r(4, 1, 8, 1, look.hair)}${r(4, 5, 8, 8, look.skin)}${r(4, 5, 8, 1, look.hair)}${r(4, 6, 2, 1, look.hair)}${r(5, 8, 1, 2, ink)}${r(10, 8, 1, 2, ink)}${mouth}${r(7, 13, 2, 1, look.skin)}${r(3, 14, 10, 4, look.top || '#2f4bff')}${r(2, 15, 12, 3, look.top || '#2f4bff')}</svg>`;
+}
+function sprite(id, mood) {
+  const c = cand(id), look = c ? c.look : NPC[id];
+  if (!look) return '';
+  const base = `assets/characters/${c ? `${id}_${S && S.gender === 'g' ? 'g' : 'b'}` : id}`;
+  const files = [mood && `${base}_${mood}.png`, `${base}.png`].filter(f => f && !ART.missing.has(f));
+  const img = files.length ? `<img src="${files[0]}" data-next="${files[1] || ''}" alt="" onload="this.parentNode.classList.add('has')" onerror="artFail(this)">` : '';
+  return `<span class="sprite">${placeholder(look, mood)}${img}</span>`;
+}
+function artFail(el) {
+  ART.missing.add(el.getAttribute('src'));
+  const n = el.dataset.next; el.dataset.next = '';
+  if (n) el.src = n; else el.remove();
+}
+function setBg(el, name) {
+  el.dataset.bg = name; el.style.backgroundImage = '';
+  const f = `assets/bg/${name}.png`;
+  if (ART.missing.has(f)) return;
+  const i = new Image();
+  i.onload = () => { if (el.dataset.bg === name) el.style.backgroundImage = `url(${f})`; };
+  i.onerror = () => ART.missing.add(f);
+  i.src = f;
+}
