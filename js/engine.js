@@ -184,7 +184,7 @@ function demoList(T = S) {
   const used = S.releases.map(r => r.id), out = [];
   const pool = SONGS.filter(s => !used.includes(s.id)).sort(() => Math.random() - .5);
   for (const s of pool) if (out.length < 3 && !out.some(o => o.c === s.c)) out.push(s);
-  if (n) out.push({ id: 'self' + n, t: SELF[n] || '제목없음', c: n % 2 ? 'dream' : 'hiphop', q: (mem('doha').story ? 86 : 74) + Math.min(n, 6), cost: 40, d: '도하가 밤새 만든 곡. 믹싱비만 내면 된다.' });
+  if (n) out.push({ id: 'self' + n, t: SELF[n] || '제목없음', c: n % 2 ? 'dream' : 'hiphop', q: (mem('jaeo').story ? 86 : 74) + Math.min(n, 6), cost: 40, d: '재오가 밤새 만든 곡. 믹싱비만 내면 된다.' });
   // 돈이 없어도 고를 수 있는 곡이 늘 하나는 있다
   else out.push({ id: 'free', t: '데모 3번', c: 'retro', q: 46, cost: 0, d: '작곡가 지망생이 공짜로 준 곡. 공짜인 이유는 들으면 안다.' });
   return out;

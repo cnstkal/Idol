@@ -1,14 +1,14 @@
 // 화면과 진행 흐름
 const $ = (q, el = document) => el.querySelector(q);
 const app = $('#app'), layer = $('#layer');
-const SAVE = 'jungso-save2';
+const SAVE = 'jungso-save3';
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 브라우저 */ } }, del: k => { try { localStorage.removeItem(k); } catch { /* 무시 */ } } };
 const clean = s => s.replace(/[<>&"'{}$]/g, '').trim();
 const won = n => `${num(n)}만원`;
 const signed = n => `<span class="${n < 0 ? 'down' : 'up'}">${n < 0 ? '−' : '+'}${num(Math.abs(n))}</span>`;
 const fxHtml = list => list.length ? `<div class="fx">${list.map(f => `<span class="${f.up ? 'up' : 'down'}">${f.t}</span>`).join('')}</div>` : '';
 const statBar = (label, v, cls = '') => `<div class="stat ${cls}"><span>${label}</span><i><b style="width:${v}%"></b></i><span class="num">${Math.round(v)}</span></div>`;
-const NAMES = { boss: '대표님', chief: '한지영 과장', designer: '디자이너', fanmanager: '팬 매니저', manager: '매니저', boyfriend: '윤재', ceo2: '선배 팀 대표', senior: SENIOR.name, jinha: SENIOR.jinha, taeyul: SENIOR.taeyul, producer: '윤해인 프로듀서' };
+const NAMES = { boss: '대표님', chief: '한지영 과장', designer: '디자이너', fanmanager: '팬 매니저', fanmanager2: '새 팬 매니저', manager: '매니저', boyfriend: '이윤재', ceo2: '선배 팀 대표', senior: SENIOR.name, jinha: SENIOR.jinha, taeyul: SENIOR.taeyul, producer: '윤해인 프로듀서' };
 
 // 창을 띄우고 data-v 버튼을 기다린다
 function sheet(html, bind) {
@@ -21,7 +21,7 @@ function sheet(html, bind) {
   });
 }
 const note = (t, body) => sheet(`<h2>${t}</h2><div>${body}</div><button class="primary" data-v="1">확인</button>`);
-const askText = (t, desc, max, ph) => sheet(`<h2>${t}</h2><p>${desc}</p><input type="text" maxlength="${max}" aria-label="${t}" placeholder="${ph}"><button class="primary">결정</button>`, (p, done) => {
+const askText = (t, desc, max, ph, value = '') => sheet(`<h2>${t}</h2><p>${desc}</p><input type="text" maxlength="${max}" aria-label="${t}" placeholder="${ph}" value="${value}"><button class="primary">결정</button>`, (p, done) => {
   const go = () => { const v = clean($('input', p).value); if (v) done(v); else $('input', p).focus(); };
   $('.primary', p).onclick = go; $('input', p).onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) go(); };
 });
@@ -64,7 +64,7 @@ async function play(steps, ctx = {}, bg = 'office') {
         S.g.group = await askText('여자 팀 이름을 지어주세요', '간판에 걸릴 이름이에요.', 12, '예: 첫줄');
         S.g.fandom = await askText('팬덤 이름도 정해요', `${josa(S.g.group, '을를')} 사랑해줄 사람들의 이름이에요.`, 12, '예: 객석');
       } else if (s.nameGroup) {
-        S.group = await askText('팀 이름을 지어주세요', '앞으로 모두가 부르게 될 이름이에요.', 12, '예: 첫차');
+        S.group = await askText('팀 이름을 지어주세요', '앞으로 모두가 부르게 될 이름이에요.', 12, '예: 디아론', '디아론');
         S.fandom = await askText('팬덤 이름도 정해요', `${josa(S.group, '을를')} 사랑해줄 사람들의 이름이에요.`, 12, '예: 정류장');
       } else if (s.join) { join(s.join); skipping = false; await show('', `{${s.join}:이가} 합류했다. 연습생 ${S.members.length}명.`); }
       else if (s.leave) leave(s.leave);
@@ -113,7 +113,7 @@ const auditionSheet = () => sheet(`<h2>함께할 다섯 명을 골라주세요</
 function titleScreen() {
   const save = store.get(SAVE);
   S = null; layer.innerHTML = '';
-  app.innerHTML = `<div class="title"><div class="line">${['eungyeol', 'taegeon', 'doha', 'ijun'].map(i => `<span>${sprite(i)}</span>`).join('')}</div>
+  app.innerHTML = `<div class="title"><div class="line">${['siheon', 'hyeonjun', 'jaeo', 'hwayoung'].map(i => `<span>${sprite(i)}</span>`).join('')}</div>
     <div><h1>중소의 기적</h1><p>양말 회사에 입사했는데, 한 달 만에 아이돌을 키우게 됐다.</p></div>
     <div class="stack">${save ? `<button class="primary" id="cont">이어하기 (${save.group || '연습생'}, ${dateLabel(save.turn)})</button>` : ''}<button class="${save ? '' : 'primary'}" id="new">처음부터 시작</button></div></div>`;
   if (save) $('#cont').onclick = () => { S = upgrade(save); if (S.done && S.turn >= LAST_TURN) finalScreen(); else { if (S.done) { S.done = false; pushFeed(); } hub(); window.scrollTo(0, 0); } };
@@ -163,7 +163,7 @@ function hub() {
       ${managed ? '' : `<div class="plans" data-m="${m.id}">${m.rest ? `<p>회복 중이에요. 이번엔 쉬어야 해요.</p>` : plans.map(([k, p]) => `<button data-p="${k}" title="${p.t}" aria-pressed="${m.plan === k}">${p.s}</button>`).join('')}</div>`}</article>`;
   };
   const songs = t => t.releases.length ? `<div class="kv num" style="margin-top:12px">${t.releases.map(r => `<span>〈${r.t}〉</span><b>${r.score}점</b>`).join('')}</div>` : '';
-  app.innerHTML = `<div class="top num"><b>${S.group || '한별엔터 연습생'}</b><span>${dateLabel(S.turn)}</span><span>자금 ${won(S.money)}</span><span>팬 ${num(S.fans)}</span>${two ? `<span>${S.g.group || '여자 팀'} 팬 ${num(S.g.fans)}</span>` : ''}<span>인지도 ${num(S.fame)}</span><span class="goal">${goal}</span></div>
+  app.innerHTML = `<div class="top num"><b>${S.group || '어라운드엔터 연습생'}</b><span>${dateLabel(S.turn)}</span><span>자금 ${won(S.money)}</span><span>팬 ${num(S.fans)}</span>${two ? `<span>${S.g.group || '여자 팀'} 팬 ${num(S.g.fans)}</span>` : ''}<span>인지도 ${num(S.fame)}</span><span class="goal">${goal}</span></div>
   <div class="cols"><section>${two ? `<div class="tabs"><button data-view="boys" aria-pressed="${T === S}">${S.group}</button><button data-view="girls" aria-pressed="${T !== S}">${S.g.group || '여자 팀 연습생'}</button></div>` : ''}<div class="head"><h2>멤버 스케줄</h2><small id="cost"></small></div>
     ${two && T === S ? `<button class="opt auto" id="auto-plan" aria-pressed="${S.auto}"><b>${S.auto ? '매니저님이 스케줄을 짜는 중' : '매니저님께 스케줄 맡기기'}</b><small>${S.auto ? '누르면 내가 직접 짤 수 있어요.' : '지친 멤버는 쉬게 하고, 약한 부분을 연습시켜요.'}</small></button>` : ''}
     ${T.members.length > 1 && !managed ? `<div class="bulk"><span>전원 한 번에</span><div class="plans">${plans.map(([k, p]) => `<button data-all="${k}" title="${p.t}">${p.s}</button>`).join('')}</div></div>` : ''}<div class="cards">${T.members.map(card).join('')}</div></section>
@@ -223,7 +223,7 @@ async function broke() {
   if (S.money >= 0) return false;
   if (S.loans < 2) { S.loans++; await play(LOAN); if (S.money < 0) S.money = 100; return false; }
   await play(SOCK_ENDING); store.del(SAVE);
-  summary('다시, 한별상사', '자금이 바닥났다. 다음엔 행사와 지출을 조금 더 챙겨보자.');
+  summary('다시, 어라운드상사', '자금이 바닥났다. 다음엔 행사와 지출을 조금 더 챙겨보자.');
   return true;
 }
 

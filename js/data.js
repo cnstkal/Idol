@@ -3,15 +3,15 @@ const STATS = { vo: '보컬', da: '댄스', st: '끼', vi: '비주얼' };
 
 // look: 임시 도트 색 / s: 시작 능력치 / g: 성장 배율(숨은 잠재력)
 const CANDIDATES = [
-  { id: 'eungyeol', name: '차은결', born: '06', tag: '리더, 메인댄서', s: { vo: 34, da: 58, st: 34, vi: 66 }, g: { vo: 1, da: 1.15, st: 1, vi: 1 }, mental: 72, look: { hair: '#2b2430', skin: '#f7d8c0' } },
-  { id: 'taegeon', name: '오태건', born: '07', tag: '길거리 캐스팅, 래퍼', s: { vo: 12, da: 18, st: 34, vi: 60 }, g: { vo: 1.1, da: 1.05, st: 1.1, vi: 1 }, mental: 64, look: { hair: '#6d4632', skin: '#eec3a4' } },
-  { id: 'hajun', name: '민하준', born: '08', tag: '버스킹 출신, 메인보컬', s: { vo: 58, da: 14, st: 16, vi: 38 }, g: { vo: 1.2, da: .85, st: .9, vi: 1 }, mental: 50, look: { hair: '#8a8fa8', skin: '#ffe6d8' } },
-  { id: 'yuchan', name: '백유찬', born: '08', tag: '댄스부 부장', s: { vo: 20, da: 46, st: 30, vi: 34 }, g: { vo: .95, da: 1.1, st: 1, vi: 1 }, mental: 62, look: { hair: '#1d2233', skin: '#eec3a4' } },
-  { id: 'doha', name: '남도하', born: '09', tag: '방구석 작곡가', s: { vo: 36, da: 14, st: 12, vi: 36 }, g: { vo: 1.1, da: .95, st: .95, vi: 1.05 }, mental: 54, look: { hair: '#3b2a4a', skin: '#ffe9dd' } },
-  { id: 'udam', name: '고우담', born: '09', tag: '분위기 담당', s: { vo: 24, da: 26, st: 58, vi: 28 }, g: { vo: 1, da: 1, st: 1.15, vi: 1 }, mental: 74, look: { hair: '#d0643c', skin: '#ffdcc4' } },
-  { id: 'sebin', name: '임세빈', born: '10', tag: '막내', s: { vo: 24, da: 28, st: 30, vi: 46 }, g: { vo: 1.1, da: 1.1, st: 1.1, vi: 1.05 }, mental: 52, look: { hair: '#a8583e', skin: '#fff0e6' } },
-  { id: 'ijun', name: '서이준', born: '07', tag: '대형 연습생 출신', s: { vo: 46, da: 50, st: 24, vi: 48 }, g: { vo: 1, da: 1, st: .9, vi: 1 }, mental: 44, look: { hair: '#f2c96b', skin: '#ffe0cf' } },
-  { id: 'haeyul', name: '정해율', born: '08', tag: '연습생', s: { vo: 40, da: 36, st: 34, vi: 52 }, g: { vo: 1, da: 1, st: 1, vi: 1 }, mental: 60, look: { hair: '#54382c', skin: '#ffe4d4' } },
+  { id: 'siheon', name: '문시헌', born: '06', tag: '리더, 메인보컬', s: { vo: 56, da: 48, st: 36, vi: 66 }, g: { vo: 1.15, da: 1.05, st: 1, vi: 1 }, mental: 72, look: { hair: '#2b2430', skin: '#ffe2d2' } },
+  { id: 'jaeo', name: '김재오', born: '08', tag: '메인래퍼, 작곡', s: { vo: 40, da: 34, st: 38, vi: 54 }, g: { vo: 1.05, da: 1, st: 1.05, vi: 1 }, mental: 58, look: { hair: '#b4b0ba', skin: '#ffe2d2' } },
+  { id: 'jaemin', name: '서재민', born: '09', tag: '리드보컬, 팬서비스', s: { vo: 44, da: 22, st: 50, vi: 50 }, g: { vo: 1.1, da: 1, st: 1.1, vi: 1 }, mental: 66, look: { hair: '#8f7f98', skin: '#ffe2d2' } },
+  { id: 'yuchan', name: '김유찬', born: '09', tag: '서브댄서, 서브보컬', s: { vo: 26, da: 46, st: 40, vi: 42 }, g: { vo: 1, da: 1.1, st: 1.05, vi: 1 }, mental: 62, look: { hair: '#5a3028', skin: '#ffe2d2' } },
+  { id: 'gyubin', name: '임규빈', born: '08', tag: '서브보컬, 평화 담당', s: { vo: 48, da: 20, st: 28, vi: 46 }, g: { vo: 1.15, da: 0.95, st: 1, vi: 1 }, mental: 74, look: { hair: '#7a5648', skin: '#ffe2d2' } },
+  { id: 'hwayoung', name: '정화영', born: '09', tag: '올라운더, 예능 담당', s: { vo: 38, da: 38, st: 58, vi: 38 }, g: { vo: 1.05, da: 1.05, st: 1.1, vi: 1 }, mental: 74, look: { hair: '#e0593a', skin: '#ffe2d2' } },
+  { id: 'junseo', name: '임준서', born: '10', tag: '막내, 메인래퍼', s: { vo: 28, da: 28, st: 48, vi: 46 }, g: { vo: 1.1, da: 1.1, st: 1.1, vi: 1.05 }, mental: 60, look: { hair: '#e0b57c', skin: '#ffe2d2' } },
+  { id: 'hyeonjun', name: '차현준', born: '09', tag: '센터, 메인댄서', s: { vo: 20, da: 58, st: 14, vi: 88 }, g: { vo: 0.95, da: 1.15, st: 0.95, vi: 1 }, mental: 46, look: { hair: '#1c1826', skin: '#ffe2d2' } },
+  { id: 'haeyul', name: '정해율', born: '08', tag: '연습생', s: { vo: 40, da: 36, st: 34, vi: 52 }, g: { vo: 1, da: 1, st: 1, vi: 1 }, mental: 60, look: { hair: '#54382c', skin: '#ffe2d2' } },
 ];
 
 // 여자 팀 오디션 후보. 여덟 명 중 다섯 명을 뽑는다 (나이순)
@@ -27,7 +27,7 @@ const GIRLS = [
 ];
 
 // 선배 그룹은 모두 가상의 인물이다. 이름을 바꾸려면 여기만 고치면 된다
-// name: 챌린지를 처음 받아준 선배, jinha: 나와 친해지는 래퍼, taeyul: 은결이가 좋아하는 선배
+// name: 챌린지를 처음 받아준 선배, jinha: 나와 친해지는 래퍼, taeyul: 시헌이가 좋아하는 선배
 const SENIOR = { group: '블랙마스트', name: '성하', jinha: '진하', taeyul: '태율' };
 
 const PLANS = {
