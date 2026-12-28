@@ -8,7 +8,7 @@ const won = n => `${num(n)}만원`;
 const signed = n => `<span class="${n < 0 ? 'down' : 'up'}">${n < 0 ? '−' : '+'}${num(Math.abs(n))}</span>`;
 const fxHtml = list => list.length ? `<div class="fx">${list.map(f => `<span class="${f.up ? 'up' : 'down'}">${f.t}</span>`).join('')}</div>` : '';
 const statBar = (label, v, cls = '') => `<div class="stat ${cls}"><span>${label}</span><i><b style="width:${v}%"></b></i><span class="num">${Math.round(v)}</span></div>`;
-const NAMES = { boss: '대표님', chief: '한지영 과장', designer: '디자이너', fanmanager: '팬 매니저', manager: '매니저', boyfriend: '윤재', ceo2: '선배 팀 대표', senior: SENIOR.name, jinha: SENIOR.jinha };
+const NAMES = { boss: '대표님', chief: '한지영 과장', designer: '디자이너', fanmanager: '팬 매니저', manager: '매니저', boyfriend: '윤재', ceo2: '선배 팀 대표', senior: SENIOR.name, jinha: SENIOR.jinha, taeyul: SENIOR.taeyul, producer: '윤해인 프로듀서' };
 
 // 창을 띄우고 data-v 버튼을 기다린다
 function sheet(html, bind) {
@@ -47,7 +47,7 @@ async function play(steps, ctx = {}, bg = 'office') {
   });
   const show = async (who, text, mood, fx = []) => {
     open();
-    const id = ctx[who] && cand(ctx[who]) ? ctx[who] : who;
+    const id = role(who) || (ctx[who] && cand(ctx[who]) ? ctx[who] : who);
     const name = !who ? '' : who === 'me' ? S.me : NAMES[who] || (cand(id) ? fullName(id) : who);
     $('.who', vn).innerHTML = who && who !== 'me' ? sprite(id, mood) : '';
     $('.box', vn).innerHTML = `<div class="name">${name}</div><p class="line">${fmt(text, ctx)}</p>${fxHtml(fx)}<span class="next" aria-hidden="true">▼</span>`;
@@ -59,12 +59,16 @@ async function play(steps, ctx = {}, bg = 'office') {
       else if (Array.isArray(s)) await show(s[0], s[1], s[2]);
       else if (s.bg) { bg = s.bg; open(); setBg(vn, bg); }
       else if (s.fx) { const fx = applyFx(s.fx, ctx); skipping = false; await show('', '…무언가 달라졌다.', '', fx); }
-      else if (s.nameGroup) {
+      else if (s.audition) startGirls(await auditionSheet());
+      else if (s.nameGroup === 2) {
+        S.g.group = await askText('여자 팀 이름을 지어주세요', '간판에 걸릴 이름이에요.', 12, '예: 첫줄');
+        S.g.fandom = await askText('팬덤 이름도 정해요', `${josa(S.g.group, '을를')} 사랑해줄 사람들의 이름이에요.`, 12, '예: 객석');
+      } else if (s.nameGroup) {
         S.group = await askText('팀 이름을 지어주세요', '앞으로 모두가 부르게 될 이름이에요.', 12, '예: 첫차');
         S.fandom = await askText('팬덤 이름도 정해요', `${josa(S.group, '을를')} 사랑해줄 사람들의 이름이에요.`, 12, '예: 정류장');
       } else if (s.join) { join(s.join); skipping = false; await show('', `{${s.join}:이가} 합류했다. 연습생 ${S.members.length}명.`); }
       else if (s.leave) leave(s.leave);
-      else if (s.evalStage) await evaluation(show);
+      else if (s.evalStage) await evaluation(show, s.evalStage === 2 ? S.g : S);
       else if (s.c) {
         open(); skipping = false;
         const box = $('.box', vn); const n = $('.next', box); if (n) n.remove();
@@ -81,18 +85,29 @@ async function play(steps, ctx = {}, bg = 'office') {
   layer.innerHTML = '';
 }
 
-async function evaluation(show) {
+async function evaluation(show, T) {
   const keys = Object.keys(STATS), total = m => keys.reduce((a, k) => a + m[k], 0) / 4;
-  const rank = [...S.members].sort((a, b) => total(b) - total(a)), top = rank[0], low = rank[rank.length - 1];
+  const rank = [...T.members].sort((a, b) => total(b) - total(a)), top = rank[0], low = rank[rank.length - 1];
   const best = keys.reduce((a, k) => top[k] > top[a] ? k : a), worst = keys.reduce((a, k) => low[k] < low[a] ? k : a);
   await show(top.id, `(${STATS[best]}에서 시선을 확 끈다. 노래가 끝나고도 자세가 흐트러지지 않는다.)`, 'happy');
   await show('boss', `${josa(nick(top.id), '아야')}, 너는 됐다. 너는 그냥 됐어!`, 'happy');
   await show(low.id, `(열심히 하는데, ${STATS[worst]}에서 자꾸 흔들린다.)`, 'sad');
   await show('chief', `${nick(low.id)}, ${STATS[worst]} 레슨 늘리죠. 예산은 제가 맞춰볼게요.`);
   top.mental = clamp(top.mental + 6); low[worst] = clamp(low[worst] + 4); low.mental = clamp(low.mental - 3);
-  const ok = S.members.reduce((a, m) => a + total(m), 0) / S.members.length >= 42;
-  await show('', ok ? '생각보다 훨씬 좋다. 대표님이 연습비를 더 꺼냈다.' : '갈 길이 멀다. 그래도 끝나고 다 같이 바닥을 닦았다.', '', applyFx(ok ? { money: 300, team: 4 } : { team: 6 }));
+  const ok = T.members.reduce((a, m) => a + total(m), 0) / T.members.length >= 42;
+  await show('', ok ? '생각보다 훨씬 좋다. 대표님이 연습비를 더 꺼냈다.' : '갈 길이 멀다. 그래도 끝나고 다 같이 바닥을 닦았다.', '', applyFx(ok ? { money: 300, [T.girls ? 'gteam' : 'team']: 4 } : { [T.girls ? 'gteam' : 'team']: 6 }));
 }
+
+// 여덟 명 중 다섯 명 고르기
+const auditionSheet = () => sheet(`<h2>함께할 다섯 명을 골라주세요</h2><p>614명 중 마지막까지 남은 여덟 명이에요.</p>${GIRLS.map(c => `<button class="opt pick" data-id="${c.id}" aria-pressed="false"><span class="face">${sprite(c.id)}</span><span><b>${c.name}</b> ${c.born}년생, ${c.tag}<small>${c.intro}</small><small>${Object.keys(STATS).map(k => `<i>${STATS[k]} ${c.s[k]}</i>`).join(', ')}</small></span></button>`).join('')}<div class="sticky"><button class="primary" disabled>0/5</button></div>`, (p, done) => {
+  const sel = new Set(), go = $('.primary', p);
+  p.addEventListener('click', e => {
+    const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id;
+    if (sel.has(id)) sel.delete(id); else if (sel.size < 5) sel.add(id); else return;
+    b.setAttribute('aria-pressed', sel.has(id)); go.disabled = sel.size !== 5; go.textContent = sel.size === 5 ? '이 다섯 명으로 간다' : `${sel.size}/5`;
+  });
+  go.onclick = () => done([...sel]);
+});
 
 // ---- 타이틀과 시작 ----
 function titleScreen() {
@@ -101,7 +116,7 @@ function titleScreen() {
   app.innerHTML = `<div class="title"><div class="line">${['eungyeol', 'taegeon', 'doha', 'ijun'].map(i => `<span>${sprite(i)}</span>`).join('')}</div>
     <div><h1>중소의 기적</h1><p>양말 회사에 입사했는데, 한 달 만에 아이돌을 키우게 됐다.</p></div>
     <div class="stack">${save ? `<button class="primary" id="cont">이어하기 (${save.group || '연습생'}, ${dateLabel(save.turn)})</button>` : ''}<button class="${save ? '' : 'primary'}" id="new">처음부터 시작</button></div></div>`;
-  if (save) $('#cont').onclick = () => { S = save; if (S.done && S.turn >= LAST_TURN) toBeContinued(); else { if (S.done) { S.done = false; pushFeed(); } hub(); } };
+  if (save) $('#cont').onclick = () => { S = upgrade(save); if (S.done && S.turn >= LAST_TURN) finalScreen(); else { if (S.done) { S.done = false; pushFeed(); } hub(); window.scrollTo(0, 0); } };
   $('#new').onclick = async () => { if (!save || await sheet(`<h2>처음부터 시작할까요?</h2><p>지금 저장된 진행은 지워져요.</p><button class="primary" data-v="y">새로 시작</button><button data-v="">취소</button>`)) setup(); };
 }
 
@@ -118,48 +133,62 @@ function setup() {
     e.preventDefault(); const me = clean($('#nm').value);
     if (!me) { $('#err').textContent = '이름을 적어주세요.'; $('#nm').focus(); return; }
     S = newState(me, perk);
-    await play(PROLOGUE); pushFeed(); hub();
+    await play(PROLOGUE); pushFeed(); hub(); window.scrollTo(0, 0);
   };
   window.scrollTo(0, 0);
 }
 
 function pushFeed() {
   const k = !debuted() ? 'pre' : S.fans < 1500 ? 'small' : S.turn <= 32 ? 'mid' : 'big';
-  const pool = FEED[k].filter(t => !S.feed.includes(t));
-  S.feed = [...(pool.length > 1 ? pool : FEED[k])].sort(() => Math.random() - .5).slice(0, 3);
+  const list = [...FEED[k], ...(S.g && debuted(S.g) ? FEED.girls : [])];
+  const pool = list.filter(t => !S.feed.includes(t));
+  S.feed = [...(pool.length > 1 ? pool : list)].sort(() => Math.random() - .5).slice(0, 3);
   S.feedWho = pick(S.members).id;
 }
 
 // ---- 메인 화면 ----
 function hub() {
   store.set(SAVE, S);
-  const nr = RELEASE_TURNS.find(t => t > S.turn);
-  const goal = nr ? `${debuted() ? '컴백' : '데뷔'}까지 ${(nr - S.turn) * 2}주` : `연말까지 ${(LAST_TURN - S.turn) * 2}주`;
-  const plans = Object.entries(PLANS).filter(([, p]) => !p.debut || debuted());
-  const targets = `<div class="targets" id="tg" ${S.action === 'talk' ? '' : 'hidden'}><span style="flex-basis:100%">누구와 이야기할까요?</span>${S.members.map(m => `<button data-t="${m.id}" aria-pressed="${S.target === m.id}">${nick(m.id)}</button>`).join('')}</div>`;
+  const T = S.g && S.view === 'girls' ? S.g : S, two = !!S.g, managed = two && T === S && S.auto;
+  const next = (list, t2, who) => { const t = list.find(x => x > S.turn); return t ? `${who}${debuted(t2) ? '컴백' : '데뷔'}까지 ${(t - S.turn) * 2}주` : ''; };
+  const goal = [next(RELEASE_TURNS, S, two ? '남자 팀 ' : ''), two ? next(GIRL_RELEASE_TURNS, S.g, '여자 팀 ') : ''].filter(Boolean).join(', ') || `마지막 이야기까지 ${(LAST_TURN - S.turn) * 2}주`;
+  const plans = Object.entries(PLANS).filter(([, p]) => !p.debut || debuted(T));
   const cost = () => { const el = $('#cost'); if (el) el.textContent = `이번 지출 약 ${won(planCost() + overhead())}`; };
-  app.innerHTML = `<div class="top num"><b>${S.group || '한별엔터 연습생'}</b><span>${dateLabel(S.turn)}</span><span>자금 ${won(S.money)}</span><span>팬 ${num(S.fans)}</span><span>인지도 ${num(S.fame)}</span><span class="goal">${goal}</span></div>
-  <div class="cols"><section><div class="head"><h2>멤버 스케줄</h2><small id="cost"></small></div>${S.members.length > 1 ? `<div class="bulk"><span>전원 한 번에</span><div class="plans">${plans.map(([k, p]) => `<button data-all="${k}" title="${p.t}">${p.s}</button>`).join('')}</div></div>` : ''}<div class="cards">${S.members.map(m => {
+  // n: 1은 남자 팀(처음엔 유일한 칸), 2는 여자 팀
+  const acts = (n, set, list, cur, target) => `<div class="acts" data-slot="${n}">${Object.entries(set).map(([k, a]) => `<button data-a="${k}" aria-pressed="${cur === k}"><b>${a.t}</b><small>${a.d}</small></button>${k === 'talk' ? `<div class="targets" ${cur === 'talk' ? '' : 'hidden'}><span style="flex-basis:100%">누구와 이야기할까요?</span>${list.map(m => `<button data-t="${m.id}" aria-pressed="${target === m.id}">${nick(m.id)}</button>`).join('')}</div>` : ''}`).join('')}</div>`;
+  const card = m => {
     const c = cand(m.id);
     return `<article class="card"><div class="photo">${sprite(m.id, m.mental < 30 || m.cond < 25 ? 'sad' : '')}</div><div class="info"><header><b>${fullName(m.id)}</b><small>${c.born}년생, ${c.tag}</small></header>
       <div class="stats">${Object.keys(STATS).map(k => statBar(STATS[k], m[k])).join('')}${statBar('컨디션', m.cond, 'c' + (m.cond < 30 ? ' low' : ''))}${statBar('멘탈', m.mental, 'c' + (m.mental < 30 ? ' low' : ''))}${statBar('신뢰', m.trust, 'c')}</div></div>
-      <div class="plans" data-m="${m.id}">${m.rest ? `<p>회복 중이에요. 이번엔 쉬어야 해요.</p>` : plans.map(([k, p]) => `<button data-p="${k}" title="${p.t}" aria-pressed="${m.plan === k}">${p.s}</button>`).join('')}</div></article>`;
-  }).join('')}</div></section>
-  <div class="stack" style="align-content:start;gap:28px"><section><div class="head"><h2>내가 할 일</h2></div><div class="acts">${Object.entries(ACTIONS).map(([k, a]) => `<button data-a="${k}" aria-pressed="${S.action === k}"><b>${a.t}</b><small>${a.d}</small></button>${k === 'talk' ? targets : ''}`).join('')}</div></section>
-  <section><div class="head"><h2>회사 상황</h2></div><div class="kv num"><span>팀워크</span><b>${num(S.team)}</b><span>대표님 신뢰</span><b>${num(S.boss)}</b><span>과장님 신뢰</span><b>${num(S.chief)}</b><span>지금 유행</span><b>${S.knowTrend ? CONCEPTS[S.trend].t : '모름 (눈팅 필요)'}</b></div>
-    ${S.releases.length ? `<div class="kv num" style="margin-top:12px">${S.releases.map(r => `<span>〈${r.t}〉</span><b>${r.score}점</b>`).join('')}</div>` : ''}</section>
+      ${managed ? '' : `<div class="plans" data-m="${m.id}">${m.rest ? `<p>회복 중이에요. 이번엔 쉬어야 해요.</p>` : plans.map(([k, p]) => `<button data-p="${k}" title="${p.t}" aria-pressed="${m.plan === k}">${p.s}</button>`).join('')}</div>`}</article>`;
+  };
+  const songs = t => t.releases.length ? `<div class="kv num" style="margin-top:12px">${t.releases.map(r => `<span>〈${r.t}〉</span><b>${r.score}점</b>`).join('')}</div>` : '';
+  app.innerHTML = `<div class="top num"><b>${S.group || '한별엔터 연습생'}</b><span>${dateLabel(S.turn)}</span><span>자금 ${won(S.money)}</span><span>팬 ${num(S.fans)}</span>${two ? `<span>${S.g.group || '여자 팀'} 팬 ${num(S.g.fans)}</span>` : ''}<span>인지도 ${num(S.fame)}</span><span class="goal">${goal}</span></div>
+  <div class="cols"><section>${two ? `<div class="tabs"><button data-view="boys" aria-pressed="${T === S}">${S.group}</button><button data-view="girls" aria-pressed="${T !== S}">${S.g.group || '여자 팀 연습생'}</button></div>` : ''}<div class="head"><h2>멤버 스케줄</h2><small id="cost"></small></div>
+    ${two && T === S ? `<button class="opt auto" id="auto-plan" aria-pressed="${S.auto}"><b>${S.auto ? '매니저님이 스케줄을 짜는 중' : '매니저님께 스케줄 맡기기'}</b><small>${S.auto ? '누르면 내가 직접 짤 수 있어요.' : '지친 멤버는 쉬게 하고, 약한 부분을 연습시켜요.'}</small></button>` : ''}
+    ${T.members.length > 1 && !managed ? `<div class="bulk"><span>전원 한 번에</span><div class="plans">${plans.map(([k, p]) => `<button data-all="${k}" title="${p.t}">${p.s}</button>`).join('')}</div></div>` : ''}<div class="cards">${T.members.map(card).join('')}</div></section>
+  <div class="stack" style="align-content:start;gap:28px">${two ? `<section><div class="head"><h2>내 체력</h2><small>${S.sick ? '이번엔 병원에 있어요' : '양쪽 다 일하면 줄고, 맡기고 쉬면 회복돼요. 오래 안 챙긴 팀은 신뢰가 식어요'}</small></div><div class="stats" style="display:block">${statBar('체력', S.hp, 'c' + (S.hp < 30 ? ' low' : ''))}</div></section>
+    <section><div class="head"><h2>${S.group} 쪽 할 일</h2></div>${acts(1, { ...ACTIONS, skip: SKIP }, S.members, S.action, S.target)}</section>
+    <section><div class="head"><h2>${S.g.group || '여자 팀'} 쪽 할 일</h2></div>${acts(2, { ...GIRL_ACTIONS, skip: SKIP }, S.g.members, S.action2, S.target2)}</section>`
+    : `<section><div class="head"><h2>내가 할 일</h2></div>${acts(1, ACTIONS, S.members, S.action, S.target)}</section>`}
+  <section><div class="head"><h2>회사 상황</h2></div><div class="kv num"><span>팀워크</span><b>${num(S.team)}</b>${two ? `<span>여자 팀 팀워크</span><b>${num(S.g.team)}</b><span>스튜디오 모아 협업 신뢰</span><b>${num(S.collab)}</b>` : ''}<span>대표님 신뢰</span><b>${num(S.boss)}</b><span>과장님 신뢰</span><b>${num(S.chief)}</b><span>지금 유행</span><b>${S.knowTrend ? CONCEPTS[S.trend].t : '모름 (눈팅 필요)'}</b></div>${teams().map(songs).join('')}</section>
   <section><div class="head"><h2>비밀 덕계 타임라인</h2></div><div class="feed">${S.feed.map(t => `<p>${fmt(t, { x: S.feedWho })}</p>`).join('')}</div></section>
   <button class="plain" id="quit">타이틀로 나가기 (자동 저장돼요)</button></div></div>
   <div class="go"><button class="primary" id="run">2주 진행하기</button></div>`;
-  window.scrollTo(0, 0); cost();
+  cost();
   const press = (b, sel, root) => root.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
   app.onclick = e => {
-    const all = e.target.closest('[data-all]');
-    if (all) { S.members.forEach(m => { if (!m.rest) { m.plan = all.dataset.all; const box = $(`[data-m=${m.id}]`); press($(`[data-p=${m.plan}]`, box), '[data-p]', box); } }); cost(); return; }
-    const p = e.target.closest('[data-p]'), a = e.target.closest('[data-a]'), t = e.target.closest('[data-t]');
+    const hit = s => e.target.closest(s);
+    const all = hit('[data-all]'), v = hit('[data-view]'), p = hit('[data-p]'), a = hit('[data-a]'), t = hit('[data-t]');
+    if (all) { T.members.forEach(m => { if (!m.rest) { m.plan = all.dataset.all; const box = $(`[data-m=${m.id}]`); press($(`[data-p=${m.plan}]`, box), '[data-p]', box); } }); cost(); }
+    if (v) { S.view = v.dataset.view; hub(); }
+    if (hit('#auto-plan')) { S.auto = !S.auto; hub(); }
     if (p) { const box = p.closest('[data-m]'); mem(box.dataset.m).plan = p.dataset.p; press(p, '[data-p]', box); cost(); }
-    if (a) { S.action = a.dataset.a; press(a, '[data-a]', app); const tg = $('#tg'); tg.hidden = S.action !== 'talk'; }
-    if (t) { S.target = t.dataset.t; press(t, '[data-t]', app); }
+    if (a || t) {
+      const slot = (a || t).closest('[data-slot]'), second = slot.dataset.slot === '2';
+      if (a) { S[second ? 'action2' : 'action'] = a.dataset.a; press(a, '[data-a]', slot); $('.targets', slot).hidden = a.dataset.a !== 'talk'; }
+      else { S[second ? 'target2' : 'target'] = t.dataset.t; press(t, '[data-t]', slot); }
+    }
   };
   $('#quit').onclick = () => { store.set(SAVE, S); titleScreen(); };
   $('#run').onclick = nextTurn;
@@ -169,10 +198,10 @@ async function nextTurn() {
   $('#run').disabled = true;
   const r = runWeek();
   await sheet(`<h2>${dateLabel(S.turn)} 결과</h2><div class="rows">${r.rows.map(x => `<div class="row">${sprite(x.id, x.great ? 'happy' : '')}<span><b>${nick(x.id)}</b><br>${x.plan}</span><span class="num up">${x.great ? '대성공! ' : ''}${x.gain}</span></div>`).join('')}</div>
-    <p><b>나</b> ${r.mine}</p>${r.notes.map(n => `<p class="down">${n}</p>`).join('')}
-    <div class="kv num"><span>자금</span><span>${signed(r.d.money)}만원</span>${r.d.fans ? `<span>팬</span><span>${signed(r.d.fans)}</span>` : ''}</div><button class="primary" data-v="1">다음</button>`);
+    ${r.mine.map(t => `<p><b>나</b> ${t}</p>`).join('')}${r.notes.map(n => `<p class="down">${n}</p>`).join('')}
+    <div class="kv num"><span>자금</span><span>${signed(r.d.money)}만원</span>${r.d.fans ? `<span>팬</span><span>${signed(r.d.fans)}</span>` : ''}${r.d.gfans ? `<span>여자 팀 팬</span><span>${signed(r.d.gfans)}</span>` : ''}</div><button class="primary" data-v="1">다음</button>`);
   // 신뢰가 쌓이면 멤버 이야기, 아니면 가끔 랜덤 이벤트
-  const open = S.members.find(m => { const ep = (PERSONAL[m.id] || [])[m.story]; return ep && m.trust >= ep.at && !m.rest; });
+  const open = everyone().find(m => { const ep = (PERSONAL[m.id] || [])[m.story]; return ep && m.trust >= ep.at && !m.rest; });
   if (open) {
     const ep = PERSONAL[open.id][open.story++];
     await play([...ep.s, ...(open.story === 1 ? [`{${open.id}:이가} 한 단계 성장했다. 앞으로 레슨 효율이 15% 오른다.`] : [])]);
@@ -184,11 +213,11 @@ async function nextTurn() {
   S.turn++;
   const main = MAIN[S.turn];
   if (main) {
-    if (main.release) { await play(main.pre); await releaseFlow(main.post); } else await play(main.s);
+    if (main.release) { await play(main.pre); await releaseFlow(main); } else await play(main.s);
     if (await broke()) return;
   }
-  if (S.turn >= LAST_TURN) { S.done = true; store.set(SAVE, S); return toBeContinued(); }
-  pushFeed(); hub();
+  if (S.turn >= LAST_TURN) { S.done = true; store.set(SAVE, S); return finalScreen(); }
+  pushFeed(); hub(); window.scrollTo(0, 0);
 }
 async function broke() {
   if (S.money >= 0) return false;
@@ -199,8 +228,8 @@ async function broke() {
 }
 
 // ---- 활동 ----
-async function releaseFlow(post) {
-  const first = !debuted(), demos = demoList();
+async function releaseFlow(main) {
+  const T = main.release === 2 ? S.g : S, first = !debuted(T), demos = demoList(T);
   const budget = `<p class="num">가진 돈 ${won(S.money)}</p>`;
   const can = c => c <= S.money || c === Math.min(...demos.map(d => d.cost));
   const song = demos[await sheet(`<h2>${first ? '데뷔곡' : '타이틀곡'}을 골라주세요</h2>${budget}<p>${S.knowTrend ? `지금 유행은 ${CONCEPTS[S.trend].t} 콘셉트예요.` : '지금 유행은 모르는 상태예요. 감으로 가야 해요.'}</p>${demos.map((s, i) => {
@@ -208,13 +237,13 @@ async function releaseFlow(post) {
     return `<button class="opt" data-v="${i}" ${can(s.cost) ? '' : 'disabled'}><b>${s.t}</b> ${CONCEPTS[s.c].t}, ${s.cost ? won(s.cost) : '무료'}<small>${s.d}</small><small>${w} 실력이 중요해요</small></button>`;
   }).join('')}`)];
   const left = S.money - song.cost;
-  const center = await sheet(`<h2>센터는 누구로 할까요?</h2><p>비주얼과 끼가 높을수록 유리해요.</p>${S.members.map(m => `<button class="opt" data-v="${m.id}"><b>${fullName(m.id)}</b><small>비주얼 ${Math.round(m.vi)}, 끼 ${Math.round(m.st)}</small></button>`).join('')}`);
+  const center = await sheet(`<h2>센터는 누구로 할까요?</h2><p>비주얼과 끼가 높을수록 유리해요.</p>${T.members.map(m => `<button class="opt" data-v="${m.id}"><b>${fullName(m.id)}</b><small>비주얼 ${Math.round(m.vi)}, 끼 ${Math.round(m.st)}</small></button>`).join('')}`);
   const mv = MVS[await sheet(`<h2>뮤직비디오는 어떻게 찍을까요?</h2><p class="num">곡값을 내면 ${won(left)}이 남아요.</p>${MVS.map((v, i) => `<button class="opt" data-v="${i}" ${i === 0 || v.cost <= left ? '' : 'disabled'}><b>${v.t}</b> ${won(v.cost)}<small>${v.d}</small></button>`).join('')}`)];
   const stage = await stageGame(song);
-  const r = release(song, center, mv, stage);
-  await play(post);
+  const r = release(song, center, mv, stage, T);
+  await play(main.post);
   const best = Object.entries(r.parts).sort((a, b) => b[1] - a[1]);
-  await sheet(`<h2>〈${r.t}〉 활동 결과</h2><div><div class="rank">${r.score}점</div><p>음원 차트에는 들지 못했다. ${r.score >= 65 ? '그래도 들은 사람은 다시 들었다.' : r.score >= 50 ? '그래도 끝까지 들은 사람이 있다.' : '여기서부터 시작이다.'}</p></div>
+  await sheet(`<h2>〈${r.t}〉 활동 결과</h2><div><div class="rank">${r.score}점</div><p>${main.chart || '음원 차트에는 들지 못했다.'} ${r.score >= 65 ? '그래도 들은 사람은 다시 들었다.' : r.score >= 50 ? '그래도 끝까지 들은 사람이 있다.' : '여기서부터 시작이다.'}</p></div>
     <div class="kv num">${best.map(([k, v]) => `<span>${k}</span>${v < 0 ? `<span class="down">−${Math.abs(v).toFixed(1)}</span>` : `<span>${v.toFixed(1)}</span>`}`).join('')}</div>
     <div class="kv num"><span>새로 생긴 팬</span><b class="up">+${num(r.gain)}</b><span>음반·음원 수익</span><b class="up">+${won(r.sales)}</b></div><button class="primary" data-v="1">다음</button>`);
 }
@@ -246,10 +275,10 @@ function stageGame(song) {
 function summary(title, desc) {
   app.onclick = null;
   const after = m => m.trust >= 70 ? '이제 별일 없어도 전화한다.' : m.trust >= 40 ? '가끔 새벽에 연락이 온다. 용건은 없다.' : '아직 조금 어색하다. 더 많이 이야기해야지.';
-  app.innerHTML = `<div class="form"><div><h1>${title}</h1><p>${desc}</p></div><div class="kv num"><span>팀</span><b>${S.group || '데뷔 전'}</b><span>팬</span><b>${num(S.fans)}명</b><span>인지도</span><b>${num(S.fame)}</b><span>남은 돈</span><b>${won(Math.max(0, S.money))}</b></div>
-    <div class="rows">${S.members.map(m => `<div class="row two-col">${sprite(m.id, 'happy')}<span><b>${fullName(m.id)}</b><br>${after(m)}</span></div>`).join('')}</div><button class="primary" id="again">타이틀로</button></div>`;
+  app.innerHTML = `<div class="form"><div><h1>${title}</h1><p>${desc}</p></div><div class="kv num"><span>${S.group || '데뷔 전'} 팬</span><b>${num(S.fans)}명</b>${S.g ? `<span>${S.g.group || '여자 팀'} 팬</span><b>${num(S.g.fans)}명</b>` : ''}<span>인지도</span><b>${num(S.fame)}</b><span>남은 돈</span><b>${won(Math.max(0, S.money))}</b></div>
+    <div class="rows">${everyone().map(m => `<div class="row two-col">${sprite(m.id, 'happy')}<span><b>${fullName(m.id)}</b><br>${after(m)}</span></div>`).join('')}</div><button class="primary" id="again">타이틀로</button></div>`;
   window.scrollTo(0, 0); $('#again').onclick = titleScreen;
 }
-const toBeContinued = () => summary('3부 끝', '방청석 열 명에서 1,500석까지. 이야기는 계속됩니다. 지금 진행은 저장돼 있어서, 다음 이야기가 추가되면 이어서 할 수 있어요.');
+const finalScreen = () => { const [t, d] = finale(); summary(t, `${d} 〈중소의 기적〉 완결. 끝까지 함께해줘서 고마워요.`); };
 
 titleScreen();

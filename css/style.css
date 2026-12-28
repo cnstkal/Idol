@@ -102,3 +102,11 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .bar .mark { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; background: var(--ink); }
 .panel .primary.tap { min-height: 72px; font-size: 20px; }
 @media (prefers-reduced-motion: reduce) { .box .next { animation: none; } }
+
+/* 두 팀 */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 18px; } .tabs button { text-align: center; font-weight: 700; } .tabs button + button { border-left: 0; }
+.auto { margin-bottom: 14px; } .auto[aria-pressed=true], .auto[aria-pressed=true]:hover { background: var(--yellow) !important; color: var(--ink); }
+.pick { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: center; } .pick .face { height: 64px; }
+.sticky { position: sticky; bottom: -20px; margin-bottom: -20px; background: #fff; padding: 10px 6px 26px 0; } .pick i { font-style: normal; white-space: nowrap; } .sticky .primary { width: 100%; }
+.vn[data-bg=theater] { background-color: #6b2f45; } .vn[data-bg=theater]::before { background: #a9794f; }
+.vn[data-bg=hospital] { background-color: #e4eef0; } .vn[data-bg=hospital]::before { background: #b7cdd2; }
