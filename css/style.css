@@ -74,6 +74,8 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .vn[data-bg=fansign] { background-color: #ffc9de; } .vn[data-bg=fansign]::before { background: #e58fae; }
 .vn[data-bg=festival] { background-color: #8fd0ee; } .vn[data-bg=festival]::before { background: #7fae5a; }
 .vn[data-bg=dorm] { background-color: #d9cfae; } .vn[data-bg=dorm]::before { background: #a08d5e; }
+.vn[data-bg=studio] { background-color: #4a3f55; } .vn[data-bg=studio]::before { background: #2f2738; }
+.vn[data-bg=restaurant] { background-color: #e8b27a; } .vn[data-bg=restaurant]::before { background: #a5653a; }
 .vn[data-bg=car] { background-color: #3a4066; } .vn[data-bg=car]::before { background: #22253f; }
 .vn[data-bg=home] { background-color: #ecc9d4; } .vn[data-bg=home]::before { background: #c497a8; }
 .vn[data-bg=hall] { background-color: #cfd6da; } .vn[data-bg=hall]::before { background: #8fa0a8; }

@@ -8,7 +8,7 @@ const won = n => `${num(n)}만원`;
 const signed = n => `<span class="${n < 0 ? 'down' : 'up'}">${n < 0 ? '−' : '+'}${num(Math.abs(n))}</span>`;
 const fxHtml = list => list.length ? `<div class="fx">${list.map(f => `<span class="${f.up ? 'up' : 'down'}">${f.t}</span>`).join('')}</div>` : '';
 const statBar = (label, v, cls = '') => `<div class="stat ${cls}"><span>${label}</span><i><b style="width:${v}%"></b></i><span class="num">${Math.round(v)}</span></div>`;
-const NAMES = { boss: '대표님', chief: '한지영 과장', designer: '디자이너', senior: SENIOR.name };
+const NAMES = { boss: '대표님', chief: '한지영 과장', designer: '디자이너', fanmanager: '팬 매니저', manager: '매니저', boyfriend: '윤재', ceo2: '선배 팀 대표', senior: SENIOR.name };
 
 // 창을 띄우고 data-v 버튼을 기다린다
 function sheet(html, bind) {
@@ -101,7 +101,7 @@ function titleScreen() {
   app.innerHTML = `<div class="title"><div class="line">${['eungyeol', 'taegeon', 'doha', 'ijun'].map(i => `<span>${sprite(i)}</span>`).join('')}</div>
     <div><h1>중소의 기적</h1><p>양말 회사에 입사했는데, 한 달 만에 아이돌을 키우게 됐다.</p></div>
     <div class="stack">${save ? `<button class="primary" id="cont">이어하기 (${save.group || '연습생'}, ${dateLabel(save.turn)})</button>` : ''}<button class="${save ? '' : 'primary'}" id="new">처음부터 시작</button></div></div>`;
-  if (save) $('#cont').onclick = () => { S = save; if (S.done) toBeContinued(); else hub(); };
+  if (save) $('#cont').onclick = () => { S = save; if (S.done && S.turn >= LAST_TURN) toBeContinued(); else { if (S.done) { S.done = false; pushFeed(); } hub(); } };
   $('#new').onclick = async () => { if (!save || await sheet(`<h2>처음부터 시작할까요?</h2><p>지금 저장된 진행은 지워져요.</p><button class="primary" data-v="y">새로 시작</button><button data-v="">취소</button>`)) setup(); };
 }
 
@@ -124,7 +124,7 @@ function setup() {
 }
 
 function pushFeed() {
-  const k = !debuted() ? 'pre' : S.fans < 1500 ? 'small' : 'mid';
+  const k = !debuted() ? 'pre' : S.fans < 1500 ? 'small' : S.turn <= 32 ? 'mid' : 'big';
   const pool = FEED[k].filter(t => !S.feed.includes(t));
   S.feed = [...(pool.length > 1 ? pool : FEED[k])].sort(() => Math.random() - .5).slice(0, 3);
   S.feedWho = pick(S.members).id;
@@ -133,8 +133,8 @@ function pushFeed() {
 // ---- 메인 화면 ----
 function hub() {
   store.set(SAVE, S);
-  const nr = RELEASE_TURNS.find(t => t > S.turn);
-  const goal = nr ? `${debuted() ? '컴백' : '데뷔'}까지 ${(nr - S.turn) * 2}주` : '연말까지 버티기';
+  const nr = RELEASE_TURNS.find(t => t > S.turn && (t <= 32 || S.turn >= 32));
+  const goal = nr ? `${debuted() ? '컴백' : '데뷔'}까지 ${(nr - S.turn) * 2}주` : S.turn < 32 ? '연말까지 버티기' : '활동 마무리까지 ' + (LAST_TURN - S.turn) * 2 + '주';
   const plans = Object.entries(PLANS).filter(([, p]) => !p.debut || debuted());
   const targets = `<div class="targets" id="tg" ${S.action === 'talk' ? '' : 'hidden'}><span style="flex-basis:100%">누구와 이야기할까요?</span>${S.members.map(m => `<button data-t="${m.id}" aria-pressed="${S.target === m.id}">${nick(m.id)}</button>`).join('')}</div>`;
   const cost = () => { const el = $('#cost'); if (el) el.textContent = `이번 지출 약 ${won(planCost() + overhead())}`; };
@@ -202,7 +202,7 @@ async function broke() {
 async function releaseFlow(post) {
   const first = !debuted(), demos = demoList();
   const budget = `<p class="num">가진 돈 ${won(S.money)}</p>`;
-  const can = c => c === 0 || c <= S.money;
+  const can = c => c <= S.money || c === Math.min(...demos.map(d => d.cost));
   const song = demos[await sheet(`<h2>${first ? '데뷔곡' : '타이틀곡'}을 골라주세요</h2>${budget}<p>${S.knowTrend ? `지금 유행은 ${CONCEPTS[S.trend].t} 콘셉트예요.` : '지금 유행은 모르는 상태예요. 감으로 가야 해요.'}</p>${demos.map((s, i) => {
     const w = Object.entries(CONCEPTS[s.c].w).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => STATS[x[0]]).join('·');
     return `<button class="opt" data-v="${i}" ${can(s.cost) ? '' : 'disabled'}><b>${s.t}</b> ${CONCEPTS[s.c].t}, ${s.cost ? won(s.cost) : '무료'}<small>${s.d}</small><small>${w} 실력이 중요해요</small></button>`;
@@ -214,7 +214,7 @@ async function releaseFlow(post) {
   const r = release(song, center, mv, stage);
   await play(post);
   const best = Object.entries(r.parts).sort((a, b) => b[1] - a[1]);
-  await sheet(`<h2>〈${r.t}〉 활동 결과</h2><div><div class="rank">${r.score}점</div><p>음원 차트에는 들지 못했다. ${r.score >= 65 ? '그래도 들은 사람은 다시 들었다.' : r.score >= 50 ? '그래도 끝까지 들은 사람이 있다.' : '여기서부터 시작이다.'}</p></div>
+  await sheet(`<h2>〈${r.t}〉 활동 결과</h2><div><div class="rank">${r.score}점</div><p>${S.releases.length > 2 ? '첫날 차트는 아직 조용하다.' : '음원 차트에는 들지 못했다.'} ${r.score >= 65 ? '그래도 들은 사람은 다시 들었다.' : r.score >= 50 ? '그래도 끝까지 들은 사람이 있다.' : '여기서부터 시작이다.'}</p></div>
     <div class="kv num">${best.map(([k, v]) => `<span>${k}</span>${v < 0 ? `<span class="down">−${Math.abs(v).toFixed(1)}</span>` : `<span>${v.toFixed(1)}</span>`}`).join('')}</div>
     <div class="kv num"><span>새로 생긴 팬</span><b class="up">+${num(r.gain)}</b><span>음반·음원 수익</span><b class="up">+${won(r.sales)}</b></div><button class="primary" data-v="1">다음</button>`);
 }
@@ -250,6 +250,6 @@ function summary(title, desc) {
     <div class="rows">${S.members.map(m => `<div class="row two-col">${sprite(m.id, 'happy')}<span><b>${fullName(m.id)}</b><br>${after(m)}</span></div>`).join('')}</div><button class="primary" id="again">타이틀로</button></div>`;
   window.scrollTo(0, 0); $('#again').onclick = titleScreen;
 }
-const toBeContinued = () => summary('1부 끝', '시청자 스물한 명에서 이천 명까지. 이야기는 계속됩니다. 지금 진행은 저장돼 있어서, 다음 이야기가 추가되면 이어서 할 수 있어요.');
+const toBeContinued = () => summary('2부 끝', '직원 세 명에서 여섯 명으로. 이야기는 계속됩니다. 지금 진행은 저장돼 있어서, 다음 이야기가 추가되면 이어서 할 수 있어요.');
 
 titleScreen();

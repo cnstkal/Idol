@@ -81,7 +81,7 @@ function applyFx(fx, ctx = {}) {
   return out;
 }
 
-const overhead = () => (debuted() ? 170 : 60);
+const overhead = () => (S.turn > 32 ? 650 : debuted() ? 170 : 60);
 const planCost = () => S.members.reduce((a, m) => a + (m.rest ? 0 : PLANS[m.plan].cost), 0);
 
 // ---- 일주일 진행 ----
@@ -130,13 +130,14 @@ function runWeek() {
   if (a === 'chief') { S.chief = clamp(S.chief + 9); saving = .5; mine = '영수증 47장을 정리했다. 과장님 신뢰 +9, 고정비 절반'; }
 
   S.money -= Math.round(overhead() * saving * (S.chief >= 70 ? .8 : 1));
-  if (debuted()) S.money += Math.round(S.fans * .02);
+  if (debuted()) S.money += Math.round(Math.min(S.fans * .02, 450 + S.fans * .002));
   for (const m of S.members) if (m.mental < 12 && !m.rest) { m.rest = 1; m.mental = 40; m.trust = clamp(m.trust - 5); notes.push(`${josa(nick(m.id), 'n')}가 번아웃으로 쉰다. 더 일찍 알아챘어야 했다.`); }
   return { rows, notes, mine, d: { money: S.money - before.money, fans: S.fans - before.fans, fame: S.fame - before.fame } };
 }
 
 // ---- 활동(데뷔/컴백) ----
 function demoList() {
+  if (S.releases.length === 2) return [...GLOBAL_SONGS];
   const used = S.releases.map(r => r.id), out = [];
   const pool = SONGS.filter(s => !used.includes(s.id)).sort(() => Math.random() - .5);
   for (const s of pool) if (out.length < 3 && !out.some(o => o.c === s.c)) out.push(s);
