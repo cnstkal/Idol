@@ -84,7 +84,7 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .vn[data-bg=home] { background-color: #ecc9d4; } .vn[data-bg=home]::before { background: #c497a8; }
 .vn[data-bg=hall] { background-color: #cfd6da; } .vn[data-bg=hall]::before { background: #8fa0a8; }
 .vn[style*=url]::before { display: none; }
-.vn .who { position: relative; width: min(420px, 92vw); height: min(400px, 46dvh); }
+.vn .who { position: relative; width: min(328px, 92vw); height: min(312px, 46dvh); }
 .box { position: relative; width: min(760px, 100%); max-height: 62dvh; overflow: auto; background: #fff; border: 3px solid var(--ink); padding: 14px 18px 18px; min-height: 168px; margin-bottom: max(12px, env(safe-area-inset-bottom)); }
 @media (max-width: 760px) { .box { border-width: 3px 0 0; margin: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }
 .box .name { font-weight: 700; color: var(--blue); min-height: 24px; } .box .line { font-size: 17px; line-height: 1.7; }

@@ -1,19 +1,29 @@
-"""참고 그림을 실제 도트 칸으로 다시 찍는다: python3 tools/pixel.py <참고 그림 폴더> <저장 폴더> [인물 id …]
-한 칸(4px)마다 대표색 하나를 고르고, 색 수를 줄이고, 배경을 비우고, 잘린 정수리를 이어 그린다."""
+"""참고 그림을 보고 실제 도트 칸으로 다시 찍는다: python3 tools/pixel.py <참고 그림 폴더> <저장 폴더> [인물 id …]
+한 칸(4px)마다 대표색 하나를 고르고, 색 수를 줄이고, 배경을 비우고, 잘린 정수리를 이어 그린다.
+표정 시트(웃음, 슬픔 / 화남, 놀람)가 있는 인물은 네 표정도 각각 사람 전체를 새로 찍고, 기본 그림도 시트와 같은 크기로 찍는다."""
 import sys
 from collections import deque
 import numpy as np
 from PIL import Image
 
 SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '2bab546d', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4'}
+# 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치
+SHEET = {
+    'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
+    'hwayoung': ('29e17249', 2.26, -42.9), 'jaemin': ('5e9bedb1', 2.45, -76.0), 'yuchan': ('f6751e10', 2.30, -48.3), 'junseo': ('a349b2f8', 2.26, -36.2),
+    'boss': ('b6bf1bbe', 2.84, -130.6), 'chief': ('4f243ef9', 2.11, -12.7), 'designer': ('32dcec07', 2.20, -11.0), 'fanmanager2': ('2cea3399', 2.26, -38.4), 'manager': ('b3af4106', 2.20, -33.0),
+}
+MOODS = ('happy', 'sad', 'angry', 'surprise')
 CELL, COLORS, CAP = 4, 40, 12
 INK = (28, 22, 44)
 
-def grid(im):
+def grid(im, CELL):
     a = np.asarray(im.convert('RGB')).astype(int)
     h, w = a.shape[0] // CELL, a.shape[1] // CELL
     c = a[:h * CELL, :w * CELL].reshape(h, CELL, w, CELL, 3).transpose(0, 2, 1, 3, 4).reshape(h, w, -1, 3)
     # 칸 안에서 나머지와 가장 가까운 색을 대표색으로 (섞이지 않아 선이 또렷하다)
+    if CELL == 2:                                # 네 점뿐이면 어두운 쪽 가운데 색으로: 선과 눈매가 살아난다
+        c = np.take_along_axis(c, c.sum(3).argsort(2)[:, :, :, None], 2); return np.where((c[:, :, 3] - c[:, :, 0]).sum(2, keepdims=True) > 170, c[:, :, 0], c[:, :, 2])
     d = np.abs(c[:, :, :, None] - c[:, :, None]).sum((3, 4))
     return np.take_along_axis(c, d.argmin(2)[:, :, None, None], 2)[:, :, 0]
 
@@ -42,8 +52,8 @@ def parts(mask):
                 if 0 <= a < h and 0 <= b < w and mask[a, b] and not seen[a, b]: seen[a, b] = True; q.append((a, b))
         yield out
 
-def redraw(name, im):
-    g = grid(im); h, w, _ = g.shape
+def redraw(name, im, cell=CELL):
+    g = grid(im, cell); h, w, _ = g.shape
     bg = np.median(np.concatenate([g[:60, :50].reshape(-1, 3), g[:60, -50:].reshape(-1, 3)]), 0)
     dist = np.abs(g - bg).sum(2)
     alpha = np.ones((h, w), bool)
@@ -54,13 +64,25 @@ def redraw(name, im):
     for p in parts(alpha & (dist < 46)):         # 머리카락 고리 안쪽에 갇힌 배경
         ys, xs = zip(*p); m = np.mean([dist[i] for i in p])
         if max(ys) < h * .5 and (len(p) > 14 and m < 13 if name == 'jaeo' else len(p) > 8 and m < 27): alpha[ys, xs] = False
+    if name in SHEET:                            # 머리 둘레에 남은 배경빛 점 벗겨내기
+        yy, xx = np.mgrid[:h, :w]; away = (np.abs(xx - w * .52) > w * .16) | (yy < h * .22)
+        for p in parts(alpha & away & (yy < h * (.64 if name == 'chief' else .5)) & (dist < (40 if name == 'chief' else 24))):
+            ys, xs = zip(*p)
+            if name != 'jaeo' and len(p) > 2: alpha[ys, xs] = False
+        for _ in range(2):
+            e = np.pad(alpha, 1, constant_values=True); near = ~(e[2:, 1:-1] & e[:-2, 1:-1] & e[1:-1, 2:] & e[1:-1, :-2])
+            alpha &= ~(near & (dist < (45 if name == 'jaeo' else 110)) & (yy < h * .62))
+    if name == 'jaeo':                           # 은발은 배경색과 비슷해 정수리가 깎이므로 가장자리 사이를 채운다
+        for y in range(int(h * .1)):
+            x = np.nonzero(alpha[y])[0]; x = x[(x > w * .36) & (x < w * .70)]
+            if len(x): alpha[y, x.min():x.max() + 1] = True
     for p in parts(alpha):                       # 떨어져 나온 점 지우기
         if len(p) < 40: ys, xs = zip(*p); alpha[ys, xs] = False
     g = flat(g, alpha)
     out = np.zeros((h + CAP, w, 4), 'uint8'); out[CAP:, :, :3] = g; out[CAP:, :, 3] = alpha * 255
     xs = np.nonzero(alpha[0])[0]                 # 잘린 정수리 이어 그리기
     if len(xs) > 12:
-        runs = np.split(xs, np.nonzero(np.diff(xs) > 6)[0] + 1); xs = max(runs, key=len); x0, x1 = xs.min(), xs.max()
+        runs = np.split(xs, np.nonzero(np.diff(xs) > (14 if name in SHEET else 6))[0] + 1); xs = max(runs, key=len); x0, x1 = xs.min(), xs.max()
         cx, r = (x0 + x1) / 2, (x1 - x0) / 2 + .5; top = max(3, min(CAP - 2, int(r * .2)))
         area = g[:14, x0:x1 + 1][alpha[:14, x0:x1 + 1]]; lum = area.sum(1); tone = [area[lum.argsort()[int(len(lum) * t)]] for t in (.3, .55, .78)]
         for x in range(x0, x1 + 1):              # 가운데가 높은 완만한 곡선. 결은 가르마에서 바깥으로 흐르게
@@ -80,4 +102,10 @@ def save(im, path):
 if __name__ == '__main__':
     for n, f in SRC.items():
         if len(sys.argv) > 3 and n not in sys.argv[3:]: continue
-        save(redraw(n, Image.open(f'{sys.argv[1]}/{f}-image.png')), f'{sys.argv[2]}/{n}.png')
+        im, out = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'), f'{sys.argv[2]}/{n}'
+        f, s, dx = SHEET[n]; sheet = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'); W, H = sheet.width // 2, sheet.height // 2
+        k = 4 / s; x = max(0, min(im.width - W * k, -dx * k)); hh = min(im.height, H * k)     # 표정 그림과 머리 크기가 같아지게 잘라서 찍는다
+        save(redraw(n, im.resize((W * 2, round(hh / k * 2)), Image.Resampling.LANCZOS, (x, 0, x + W * k, hh)), 4), out + '.png')
+        for i, m in enumerate(MOODS):
+            x, y = i % 2 * W, i // 2 * H
+            p = sheet.crop((x + 2, y + 3, x + W - 2, y + H - 3)); save(redraw(n, p, 2), f'{out}_{m}.png')
