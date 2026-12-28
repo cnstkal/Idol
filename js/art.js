@@ -3,7 +3,7 @@
    assets/characters/<id>_<표정>.png   표정: happy sad angry surprise (선택)
    assets/bg/<이름>.png               배경. 목록은 README */
 const ART = { missing: new Set() };
-const NPC = { boss: { hair: '#4a4a52', skin: '#edc4a4', top: '#6b5a48' }, chief: { hair: '#332a30', skin: '#ffe2d2', top: '#3d6b5f' }, designer: { hair: '#5a3f2e', skin: '#f3d0b4', top: '#d9a13b' }, senior: { hair: '#c9ccd8', skin: '#ffe9dd', top: '#1c1d3a' }, fanmanager: { hair: '#7a4a5a', skin: '#ffe4d4', top: '#8a8fa8' }, manager: { hair: '#26262e', skin: '#e2b48f', top: '#2f3b45' }, boyfriend: { hair: '#1a1a22', skin: '#f4e6e0', top: '#26262e' }, ceo2: { hair: '#5c5c66', skin: '#e8c3a5', top: '#2c3e6b' }, '할머니': { hair: '#d5d5da', skin: '#e8bf9f', top: '#b5527a' } };
+const NPC = { boss: { hair: '#4a4a52', skin: '#edc4a4', top: '#6b5a48' }, chief: { hair: '#332a30', skin: '#ffe2d2', top: '#3d6b5f' }, designer: { hair: '#5a3f2e', skin: '#f3d0b4', top: '#d9a13b' }, senior: { hair: '#c9ccd8', skin: '#ffe9dd', top: '#1c1d3a' }, fanmanager: { hair: '#7a4a5a', skin: '#ffe4d4', top: '#8a8fa8' }, manager: { hair: '#26262e', skin: '#e2b48f', top: '#2f3b45' }, boyfriend: { hair: '#1a1a22', skin: '#f4e6e0', top: '#26262e' }, jinha: { hair: '#8e2f3c', skin: '#f6dcc8', top: '#26262e' }, ceo2: { hair: '#5c5c66', skin: '#e8c3a5', top: '#2c3e6b' }, '할머니': { hair: '#d5d5da', skin: '#e8bf9f', top: '#b5527a' } };
 
 function placeholder(look, mood) {
   const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;

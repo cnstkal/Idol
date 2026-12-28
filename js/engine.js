@@ -44,6 +44,7 @@ function josa(w, j) {
   if (j === '은는') return w + (b ? '은' : '는');
   if (j === '을를') return w + (b ? '을' : '를');
   if (j === '과와') return w + (b ? '과' : '와');
+  if (j === '이라는') return w + (b ? '이라는' : '라는');
   if (j === '이') return w + (b ? '이' : '');
   if (j === '으로') return w + (b && b !== 8 ? '으로' : '로');
   return w;
@@ -51,7 +52,7 @@ function josa(w, j) {
 function fmt(t, ctx = {}) {
   return t.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, k, j) => {
     const w = k === 'me' ? S.me : k === 'group' ? (S.group || '우리 팀') : k === 'fandom' ? S.fandom
-      : k === 'senior' ? SENIOR.name : k === 'seniorGroup' ? SENIOR.group : cand(k) ? nick(k)
+      : k === 'senior' ? SENIOR.name : k === 'seniorGroup' ? SENIOR.group : k === 'jinha' || k === 'taeyul' ? SENIOR[k] : cand(k) ? nick(k)
       : ctx[k] ? (cand(ctx[k]) ? nick(ctx[k]) : ctx[k]) : k;
     return j ? josa(w, j) : w;
   });
@@ -81,7 +82,7 @@ function applyFx(fx, ctx = {}) {
   return out;
 }
 
-const overhead = () => (S.turn > 32 ? 650 : debuted() ? 170 : 60);
+const overhead = () => (S.turn > 44 ? 900 : S.turn > 32 ? 650 : debuted() ? 170 : 60);
 const planCost = () => S.members.reduce((a, m) => a + (m.rest ? 0 : PLANS[m.plan].cost), 0);
 
 // ---- 일주일 진행 ----
@@ -158,7 +159,7 @@ function release(song, centerId, mv, stage) {
   S.money -= song.cost + mv.cost;
   const gain = Math.round(Math.pow(score / 100, 2) * (550 + S.fame * 12 + S.fans * .8) * (S.perk === 'army' ? 1.2 : 1));
   S.fans += gain; S.fame = clamp(S.fame + score * .06);
-  const sales = Math.round(gain * .15 + S.fans * .05); S.money += sales;
+  const raw = gain * .15 + S.fans * .05, sales = Math.round(Math.min(raw, 800 + raw * .15)); S.money += sales;
   const r = { id: song.id, t: song.t, c: song.c, turn: S.turn, score: Math.round(score), gain, center: centerId };
   S.releases.push(r);
   S.trend = pick(Object.keys(CONCEPTS).filter(c => c !== S.trend)); S.knowTrend = false; S.insight = 0;

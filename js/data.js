@@ -14,8 +14,9 @@ const CANDIDATES = [
   { id: 'haeyul', name: '정해율', born: '08', tag: '연습생', s: { vo: 40, da: 36, st: 34, vi: 52 }, g: { vo: 1, da: 1, st: 1, vi: 1 }, mental: 60, look: { hair: '#54382c', skin: '#ffe4d4' } },
 ];
 
-// 챌린지를 유일하게 받아준 선배. 이름을 바꾸려면 여기만 고치면 된다
-const SENIOR = { group: '블랙마스트', name: '성하' };
+// 선배 그룹은 모두 가상의 인물이다. 이름을 바꾸려면 여기만 고치면 된다
+// name: 챌린지를 처음 받아준 선배, jinha: 나와 친해지는 래퍼, taeyul: 은결이가 좋아하는 선배
+const SENIOR = { group: '블랙마스트', name: '성하', jinha: '진하', taeyul: '태율' };
 
 const PLANS = {
   vocal: { t: '보컬 레슨', s: '보컬', stat: 'vo', cond: -10, mental: -3, cost: 12 },
@@ -77,6 +78,6 @@ const MVS = [
   { t: '세트 제작 풀 프로덕션', d: '대표님이 손을 떨며 결재한다', cost: 1300, v: 16 },
 ];
 
-// 한 턴은 약 2주. 1턴 = 2026년 9월 전반, 32턴 = 2027년 12월 후반(1부 끝), 44턴 = 2028년 6월 후반(2부 끝)
-const LAST_TURN = 44;
-const RELEASE_TURNS = [14, 25, 36];
+// 한 턴은 약 2주. 1턴 = 2026년 9월 전반, 32턴 = 2027년 12월 후반(1부 끝), 44턴 = 2028년 6월 후반(2부 끝), 56턴 = 2028년 12월 후반(3부 끝)
+const LAST_TURN = 56;
+const RELEASE_TURNS = [14, 25, 36, 49];

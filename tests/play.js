@@ -8,7 +8,7 @@ const { chromium } = require('playwright'), path = require('path');
   await p.goto('file://' + path.join(__dirname, '../index.html')); await shot('title');
   await p.click('#new'); await p.fill('#nm', me); await shot('setup'); await p.click('form .primary');
   if (+from > 1) { // 해당 턴의 저장을 만들어 이어하기로 들어간다
-    await p.evaluate(([me, t]) => { S = newState(me, 'master'); S.turn = t; ['eungyeol', 'taegeon', 'hajun', 'yuchan', 'doha', 'udam', 'sebin', 'ijun'].slice(0, t > 11 ? 8 : 1).forEach(join); Object.assign(S, { group: '첫차', fandom: '정류장', fans: t > 31 ? 32000 : 900, money: 2000, done: t === 32 }); if (t > 14) S.releases.push({ id: 's1', t: '첫차', score: 50 }); if (t > 25) S.releases.push({ id: 's3', t: 'BLACKOUT', score: 60 }); pushFeed(); localStorage.setItem('jungso-save2', JSON.stringify(S)); }, [me, +from]);
+    await p.evaluate(([me, t]) => { S = newState(me, 'master'); S.turn = t; ['eungyeol', 'taegeon', 'hajun', 'yuchan', 'doha', 'udam', 'sebin', 'ijun'].slice(0, t > 11 ? 8 : 1).forEach(join); Object.assign(S, { group: '첫차', fandom: '정류장', fans: t > 31 ? 32000 : 900, money: 2000, done: t === 32 || t === 44 }); if (t > 14) S.releases.push({ id: 's1', t: '첫차', score: 50 }); if (t > 25) S.releases.push({ id: 's3', t: 'BLACKOUT', score: 60 }); if (t > 36) S.releases.push({ id: 'g1', t: 'Afterglow', score: 70 }); pushFeed(); localStorage.setItem('jungso-save2', JSON.stringify(S)); }, [me, +from]);
     await p.reload(); await p.click('#cont');
   }
   const taken = new Set(), once = async n => { if (!taken.has(n)) { taken.add(n); await shot(n); } };
@@ -23,7 +23,7 @@ const { chromium } = require('playwright'), path = require('path');
     if (st.bad) bad.add(st.bad); if (st.sw) bad.add('가로 넘침: ' + st.kind);
     if (st.kind === 'end') { end = await p.innerText('h1'); await shot('end'); }
     else if (st.kind === 'hub') {
-      const t = await p.evaluate(() => S.turn); if (t >= +to) { end = to + '턴 도착'; break; } await once([1, 9, 17, 38].includes(t) ? 'hub-' + t : 'hub');
+      const t = await p.evaluate(() => S.turn); if (t >= +to) { end = to + '턴 도착'; break; } await once([1, 9, 17, 38, 52].includes(t) ? 'hub-' + t : 'hub');
       await p.evaluate(() => { const deb = S.releases.length; S.members.forEach((m, i) => { if (m.rest) return; const v = m.cond < 45 || m.mental < 30 ? 'rest' : deb && S.money < 1200 && i < 4 ? 'gig' : pick(['vocal', 'dance', 'charm', 'visual']); document.querySelector(`[data-m=${m.id}] [data-p=${v}]`).click(); }); document.querySelector(`[data-a=${pick(['talk', 'talk', 'snack', 'sns', 'monitor', 'boss'])}]`).click(); document.querySelector(`[data-t=${pick(S.members).id}]`).click(); });
       await p.click('#run');
     } else if (st.kind === 'input') { await p.fill('.panel input', '첫차'); await p.click('.panel .primary'); }

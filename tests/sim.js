@@ -1,6 +1,6 @@
 // 규칙만 여러 번 돌려 밸런스를 본다: node tests/sim.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const src = ['data', 'story', 'story2', 'engine'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
+const src = ['data', 'story', 'story2', 'story3', 'engine'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
 const bot = `
 const fxs = (list, ctx) => list.forEach(x => { if (typeof x === 'string' || Array.isArray(x)) return; if (x.join) join(x.join); if (x.leave) leave(x.leave); if (x.fx) applyFx(x.fx, ctx); if (x.c) { const c = pick(x.c); applyFx(c[1], ctx); fxs(c[2] || [], ctx); } });
 function bot(kind) {
@@ -33,7 +33,7 @@ function bot(kind) {
 }
 let F20 = [];
 for (const k of ['random', 'normal', 'smart']) {
-  const c = {}, sc = [[], [], []]; let fans = [], money = [];
+  const c = {}, sc = [[], [], [], []]; let fans = [], money = [];
   for (let i = 0; i < 1500; i++) { const e = bot(k); c[e] = (c[e] || 0) + 1; S.releases.forEach((r, j) => sc[j].push(r.score)); fans.push(S.fans); money.push(S.money); for (const m of S.members) for (const v of Object.values(m)) if (typeof v === 'number' && !isFinite(v)) throw 1; }
   const md = a => a.sort((x, y) => x - y)[a.length >> 1];
   console.log(k, '20턴 팬 최대', F20.reduce((a, b) => Math.max(a, b), 0),  JSON.stringify(c), '점수', sc.map(md).join('/'), '팬', md(fans), '자금', md(money));
