@@ -9,7 +9,8 @@ from PIL import Image
 SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4', 'haeyul': '44ff92d2', 'grandma': 'aa41c365', 'granddaughter': '4cada7c9', 'boyfriend': 'e3080850',
        'senior': 'fc47dcd6', 'jinha': '3d6b236d', 'taeyul': '27821677', 'dojun': '3c5e3633', 'jidam': 'e6ee933f', 'ryuwon': '42885a76', 'igang': '76f8103e', 'seon': '12ec70ac',
        'ceo2': 'a7b3a2e2', 'mom_junseo': '1a382007', 'mom_siheon': '124c6b1e', 'stagedirector': '06e91932', 'doctor': 'c0c6077f', 'mc': '801192df', 'investor': '54456d41',
-       'executive': '6b95be5c', 'trainee': '05ca788c', 'drummer': '9e43ff67', 'neighbor': '6b09adc0', 'fan': 'b57aef10', 'drunk': 'd7778507'}
+       'executive': '6b95be5c', 'trainee': '05ca788c', 'drummer': '9e43ff67', 'neighbor': '6b09adc0', 'fan': 'b57aef10', 'drunk': 'd7778507',
+       'yuri': '4d6cf79f', 'yugyeong': '36b4be07', 'haemin': '94167613', 'iro': 'da3ae10f', 'seohan': 'a8254a83', 'bonnie': '5b46adb5', 'jiyu': 'f2074bda', 'dain': '9a39a1cc', 'chaeyeong': 'a4723093'}
 # 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치 (넷째 값은 위쪽 여백을 덜어낼 픽셀)
 SHEET = {
     'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
@@ -23,6 +24,8 @@ MOODS = ('happy', 'sad', 'angry', 'surprise')
 CELL, COLORS, CAP = 4, 40, 12
 INK = (28, 22, 44)
 GRAY = ('jaeo', 'grandma', 'jinha')                       # 머리색이 배경과 비슷해 안쪽을 비우면 안 되는 인물
+
+LONG = ('yuri', 'yugyeong', 'haemin', 'iro', 'seohan', 'jiyu', 'bonnie', 'dain', 'chaeyeong')   # 긴 머리: 어깨 근처 머리카락 고리 속 배경도 비운다
 
 def grid(im, CELL):
     a = np.asarray(im.convert('RGB')).astype(int)
@@ -84,6 +87,13 @@ def redraw(name, im, cell=CELL):
         for _ in range(2):
             e = np.pad(alpha, 1, constant_values=True); near = ~(e[2:, 1:-1] & e[:-2, 1:-1] & e[1:-1, 2:] & e[1:-1, :-2])
             alpha &= ~(near & (dist < (45 if name in GRAY else 110)) & (yy < h * .62))
+    if name in LONG:
+        for p in parts(alpha & (dist < 34)):
+            ys, xs = zip(*p); m = np.mean([dist[i] for i in p]); x, y = np.mean(xs) / w, np.mean(ys) / h
+            if len(p) > 2 and m < 22 and ((.35 < y < .72 and not (.46 < x < .56 if name == 'iro' else .42 < x < .62) and not (y > .66 and .3 < x < .7)) or x < .13): alpha[ys, xs] = False
+        for _ in range(2):
+            e = np.pad(alpha, 1, constant_values=True); near = ~(e[2:, 1:-1] & e[:-2, 1:-1] & e[1:-1, 2:] & e[1:-1, :-2])
+            alpha &= ~(near & (dist < 60) & (yy < h * .72) & (np.abs(xx - w * .52) > w * np.where(yy > h * .66, .2, .07 if name == 'iro' else .12)))
     if name == 'jaeo':                           # 은발은 배경색과 비슷해 정수리가 깎이므로 가장자리 사이를 채운다
         for y in range(int(h * .1)):
             x = np.nonzero(alpha[y])[0]; x = x[(x > w * .36) & (x < w * .70)]
@@ -93,8 +103,8 @@ def redraw(name, im, cell=CELL):
     for p in parts(~alpha):                      # 배경색과 비슷해 같이 지워진 눈 흰자 되살리기
         ys, xs = zip(*p)
         if len(p) < 60 and .395 < np.mean(xs) / w < .635 and .3 < np.mean(ys) / h < .43: alpha[ys, xs] = True
-    box = {'ceo2': (.3, .7, .4, .7), 'doctor': (.2, .8, .42, .8), 'investor': (.3, .7, .04, .4)}.get(name)
-    for p in parts(~alpha) if box else ():       # 흰 셔츠, 가운, 흰머리에 난 구멍 메우기
+    box = {'ceo2': (.3, .7, .4, .7), 'doctor': (.2, .8, .42, .8), 'investor': (.3, .7, .04, .4), 'haemin': (.36, .43, .42, .5), 'seohan': (.36, .43, .42, .5)}.get(name)
+    for p in parts(~alpha) if box else ():       # 흰 셔츠, 가운, 흰머리, 은 귀걸이에 난 구멍 메우기
         ys, xs = zip(*p)
         if min(xs) > w * box[0] and max(xs) < w * box[1] and min(ys) > h * box[2] and max(ys) < h * box[3]: alpha[ys, xs] = True
     g = flat(g, alpha)
