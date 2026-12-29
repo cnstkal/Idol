@@ -147,8 +147,8 @@ async function evaluation(show, T) {
 function titleScreen() {
   const save = store.get(SAVE), now = store.get(NOW), any = save || now;
   S = null; layer.innerHTML = '';
-  app.innerHTML = `<div class="title"><div class="line">${['siheon', 'hyeonjun', 'jaeo', 'hwayoung'].map(i => `<span>${mini(i)}</span>`).join('')}</div>
-    <div><h1>중소의 기적</h1><p>양말 회사에 입사했는데, 한 달 만에 아이돌을 키우게 됐다.</p></div>
+  app.innerHTML = `<div class="title"><div class="logo"><h1>중소의 기적</h1><p>양말 회사에 입사했는데,<br>한 달 만에 아이돌을 키우게 됐다.</p></div>
+    <div class="line">${[...(save && save.g ? [GIRLS.slice(0, 5), GIRLS.slice(5)] : []), ...[['jaemin', 'gyubin', 'yuchan', 'junseo'], ['siheon', 'hyeonjun', 'jaeo', 'hwayoung']].map(l => l.map(id => ({ id })))].map(l => `<div>${l.map(c => `<span>${mini(c.id)}</span>`).join('')}</div>`).join('')}</div>
     <div class="stack">${any ? `<button class="primary" id="cont">이어하기 (${now && now.kind !== 'turn' ? '첫 출근' : `${save.group || '연습생'}, ${dateLabel(save.turn)}`})</button>` : ''}<button class="${any ? '' : 'primary'}" id="new">처음부터 시작</button><button class="plain" id="load">저장 파일 불러오기</button></div></div>`;
   $('#load').onclick = importSave;
   if (any) $('#cont').onclick = () => { if (now) return resume(now); S = upgrade(save); if (S.done && S.turn >= LAST_TURN) finalScreen(); else { if (S.done) { S.done = false; pushFeed(); } hub(); window.scrollTo(0, 0); } };
@@ -342,4 +342,5 @@ function summary(title, desc) {
 const finalScreen = () => { const [t, d] = finale(); summary(t, `${d} 〈중소의 기적〉 완결. 끝까지 함께해줘서 고마워요.`); };
 
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});   // 브라우저가 저장을 함부로 비우지 않게 부탁한다
+document.addEventListener('dblclick', e => e.preventDefault());   // 두 번 탭 확대 막기 (touch-action을 모르는 브라우저용)
 titleScreen();

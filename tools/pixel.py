@@ -67,6 +67,57 @@ def parts(mask):
                 if 0 <= a < h and 0 <= b < w and mask[a, b] and not seen[a, b]: seen[a, b] = True; q.append((a, b))
         yield out
 
+def near(mask, r, grow):
+    """둥근 붓 크기 r로 넓히거나(grow) 좁힌다. 그림 밖은 안쪽과 이어진 것으로 본다"""
+    p = np.pad(mask, r, mode='edge'); h, w = mask.shape; out = mask.copy()
+    for i in range(-r, r + 1):
+        for j in range(-r, r + 1):
+            if i * i + j * j > r * r + 1: continue
+            q = p[r + i:r + i + h, r + j:r + j + w]; out = out | q if grow else out & q
+    return out
+
+def tidy(g, alpha, bg, r, ears, hair, silver):
+    """가느다란 잔머리를 다듬고, 배경빛이 섞인 테두리를 가까운 어두운 색으로 다시 긋는다"""
+    h, w = alpha.shape; ink = np.array(INK, float); v = ink - bg
+    t = ((g - bg) @ v) / (v @ v); off = np.abs(g - bg - t[:, :, None] * v).sum(2); mixed = (t > -.05) & (t < .4) & (off < 40)
+    for _ in range(2): alpha = alpha & ~(mixed & ~near(alpha, 1, False))
+    yy, xx = np.mgrid[:h, :w]; x = np.abs(xx / w - .5); y = yy / h
+    body = (y > ears[0]) & (x < ears[3])      # 얼굴과 손은 건드리지 않는다
+    spot = alpha & ~body & (y < hair) & (np.abs(g - bg).sum(2) < silver if silver else (t > -.08) & (t < .5) & (off < 50))
+    for _ in range(2):                           # 잔머리 고리에 갇혀 가장자리에 남은 배경 조각
+        edge = near(~alpha, r + 1, True)
+        for p in parts(spot & alpha):
+            ys, xs = zip(*p)
+            if len(p) < 150 and edge[ys, xs].mean() > .5: alpha[ys, xs] = False
+    core = near(near(alpha, r, False), r, True) & alpha
+    core = near(near(core, r + 1, False), r + 1, True) & core | core & ((y > hair) | body)
+    # 머리 다발의 끝은 댕강 자르지 않는다. 다발에서 이어진 부분을 따라가며 끝으로 갈수록 가늘게 남긴다
+    mid = near(near(alpha, 1, False), 1, True) & alpha; deep = np.zeros((h, w)); m = alpha
+    for _ in range(r + 2): deep += m; m = near(m, 1, False)
+    peak = deep.copy()
+    for i in range(-2, 3):
+        for j in range(-2, 3): peak = np.maximum(peak, np.roll(deep, (i, j), (0, 1)))
+    long, grown = r * 7, core.copy()
+    for d in range(1, long + 1): grown |= near(grown, 1, True) & mid & (deep >= peak * d / long)
+    tip = grown & ~near(core, 1, True)
+    for _ in range(r + 1): tip |= near(tip, 1, True) & alpha & (deep >= peak)
+    base = core; core = grown | tip
+    for p in parts(core & ~base):                # 짧게 튀어나온 부스러기와 실처럼 가는 가닥은 버린다
+        ys, xs = zip(*p); size = max(max(ys) - min(ys), max(xs) - min(xs)) + 1
+        if len(p) < 24 or size < r * 1.5 or len(p) / size < 1.9: core[ys, xs] = False
+    for p in parts(alpha & ~core):               # 귀걸이는 가늘어도 남긴다
+        ys, xs = zip(*p); b, a = np.mean(ys) / h, abs(np.mean(xs) / w - .5)
+        if len(p) > 5 and ears[0] < b < ears[1] and ears[2] < a < ears[3] and max(ys) - min(ys) < h * .08 and max(xs) - min(xs) < w * .06 and np.median(g[ys, xs].sum(1)) > 330 and np.median(np.ptp(g[ys, xs], axis=1)) < 45: core[ys, xs] = True
+    alpha = core
+    for p in sorted(parts(alpha), key=len)[:-1]:
+        ys, xs = zip(*p)
+        if len(p) < 400 and not (len(p) > 5 and ears[0] < np.mean(ys) / h < ears[1] and ears[2] < abs(np.mean(xs) / w - .5) < ears[3] and np.median(np.ptp(g[ys, xs], axis=1)) < 45 and np.median(g[ys, xs].sum(1)) > 330): alpha[ys, xs] = False
+    rim = alpha & ~near(alpha, 1, False); out = g.copy()
+    if not silver: rim |= alpha & near(~alpha, r + 1, True) & (y < hair) & ~body & (t > -.08) & (t < .5) & (off < 50)      # 안쪽에 남은 흰 점
+    for y, x in zip(*np.nonzero(rim)):
+        a = slice(max(0, y - 2), y + 3), slice(max(0, x - 2), x + 3); c = g[a][alpha[a]]; out[y, x] = c[c.sum(1).argmin()]
+    return out, alpha
+
 def redraw(name, im, cell=CELL):
     g = grid(im, cell); h, w, _ = g.shape
     bg = np.median(np.concatenate([g[:60, :50].reshape(-1, 3), g[:60, -50:].reshape(-1, 3)]), 0)
@@ -115,7 +166,7 @@ def redraw(name, im, cell=CELL):
     for p in parts(~alpha) if box else ():       # 흰 셔츠, 가운, 흰머리, 은 귀걸이에 난 구멍 메우기
         ys, xs = zip(*p)
         if min(xs) > w * box[0] and max(xs) < w * box[1] and min(ys) > h * box[2] and max(ys) < h * box[3]: alpha[ys, xs] = True
-    g = flat(g, alpha)
+    g, alpha = tidy(g, alpha, bg, 3, (.42, .66, .12, .3), .66 if name in LONG and name not in ('intern', 'composer', 'mom_seohan') else .56, 26 * (name in GRAY + ('jaemin', 'chaeyeong', 'theater_owner', 'dad_yugyeong', 'dad_bonnie', 'haenyeo', 'investor'))); g = flat(g, alpha)
     out = np.zeros((h + CAP, w, 4), 'uint8'); out[CAP:, :, :3] = g; out[CAP:, :, 3] = alpha * 255
     xs = np.nonzero(alpha[0])[0]                 # 잘린 정수리 이어 그리기
     if len(xs) > 12:

@@ -126,3 +126,4 @@
 글꼴은 [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1).
 
 SD 그림은 `assets/sd/<id>.png`(96×146, 멤버 17명)이고 멤버 카드, 결과, 타이틀, 엔딩에 쓰인다. `tools/pixel_sd.py`로 찍는다.
+타이틀에는 남자 팀 여덟 명이 서 있고, 여자 팀이 생긴 저장이 있으면 열일곱 명이 다 나온다.
