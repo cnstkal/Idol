@@ -68,7 +68,43 @@ function preloadBg(name) {
   i.onerror = () => { ART.missing.add(f); ART.ready.delete(f); };
   i.src = f;
 }
+// 배경마다 인물에 입히는 빛: 전체 빛깔(빨강, 초록, 파랑), 가장자리에 닿는 빛의 색, 빛이 오는 쪽(-1 왼쪽, 1 오른쪽)
+const LIGHT = {
+    basement: [0.97, 0.94, 0.98, '#fff2f6', 1],
+    booth: [0.87, 0.83, 0.90, '#ffd7c7', 1],
+    car: [0.86, 0.81, 0.94, '#ffc8da', 1],
+    concert: [0.82, 0.75, 1.01, '#e8b5ff', 1],
+    dorm: [0.98, 0.92, 0.98, '#ffe7f5', -1],
+    fansign: [1.03, 0.98, 1.01, '#ffeceb', -1],
+    festival: [0.94, 0.98, 1.03, '#f7f3ff', 1],
+    hall: [0.96, 0.95, 1.03, '#f3f0ff', 1],
+    home: [1.03, 0.95, 0.98, '#ffe0e9', 1],
+    hospital: [1.03, 1.01, 1.03, '#fff8fa', 1],
+    office: [1.00, 0.97, 1.03, '#f4efff', 1],
+    practice_dark: [0.73, 0.78, 0.96, '#f4deff', 1],
+    restaurant: [1.00, 0.91, 0.90, '#ffeeeb', -1],
+    sea: [0.98, 0.99, 1.03, '#fff4f5', -1],
+    stage: [0.91, 0.87, 1.03, '#d2c1ff', 1],
+    street: [0.89, 0.86, 0.94, '#ffefe4', 1],
+    studio: [0.86, 0.82, 0.92, '#ffe4e2', 1],
+    theater: [0.94, 0.78, 0.86, '#ffb198', 1],
+    village: [0.94, 0.96, 1.00, '#e9e8ff', -1],
+    waiting: [1.01, 0.94, 0.99, '#fff6ef', -1],
+};
+function light(name) {
+  const [r, g, b, c, d] = LIGHT[name] || []; if (!c) return '';
+  let box = document.getElementById('lights');
+  if (!box) { document.body.insertAdjacentHTML('beforeend', '<svg id="lights" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>'); box = document.getElementById('lights'); }
+  if (!document.getElementById('lit-' + name)) box.insertAdjacentHTML('beforeend', `<filter id="lit-${name}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+    <feColorMatrix in="SourceGraphic" values="${r} 0 0 0 0 0 ${g} 0 0 0 0 0 ${b} 0 0 0 0 0 1 0" result="body"/>
+    <feOffset in="SourceAlpha" dx="${d * 16}" dy="-6"/><feGaussianBlur stdDeviation="9" result="far"/>
+    <feFlood flood-color="#120e2a" flood-opacity=".3"/><feComposite in2="far" operator="out"/><feComposite in2="SourceAlpha" operator="in" result="shade"/>
+    <feOffset in="SourceAlpha" dx="${-d * 2}" dy="2" result="edge"/><feFlood flood-color="${c}" flood-opacity=".3"/><feComposite in2="edge" operator="out"/><feComposite in2="SourceAlpha" operator="in" result="rim"/>
+    <feMerge><feMergeNode in="body"/><feMergeNode in="shade"/><feMergeNode in="rim"/></feMerge></filter>`);
+  return `url(#lit-${name})`;
+}
 function setBg(el, name) {
+  const who = el.querySelector('.who'); if (who) who.style.filter = light(name);
   el.dataset.bg = name; el.style.backgroundImage = '';
   const f = `assets/bg/${name}.png`;
   if (ART.missing.has(f)) return;

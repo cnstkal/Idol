@@ -17,6 +17,9 @@ from pixel_origin import redraw
 
 COLORS = 56
 WIDE, HIGH = 440, 384                                               # 모든 인물이 쓰는 판
+WOMEN = {'yuri', 'yugyeong', 'haemin', 'iro', 'seohan', 'jiyu', 'bonnie', 'dain', 'chaeyeong', 'chief', 'producer', 'fan', 'fanmanager2', 'granddaughter', 'grandma', 'haenyeo', 'intern', 'mom_siheon', 'mom_junseo', 'mom_seohan'}
+def tall(n): return 68 if n in WOMEN else 58                         # 정수리가 놓이는 줄. 남자는 모두 같고 여자는 조금 낮다
+def crest(a): return int(np.argmax(a.sum(1) > 50))
 EYE = {'ryuwon': 116, 'senior': 113}                                 # 짙은 눈썹 때문에 눈높이를 잘못 찾는 인물
 PALE = ('jaeo', 'jaemin', 'chaeyeong', 'jinha', 'grandma', 'junseo', 'seon', 'haenyeo', 'theater_owner', 'dad_yugyeong', 'dad_bonnie', 'investor')   # 머리색이 배경빛과 비슷한 인물
 CROSS, FULL = nd.generate_binary_structure(2, 1), np.ones((3, 3), bool)
@@ -180,10 +183,29 @@ def person(src, org, n):
     out = palette(out, S, used & S); print(f'{n}: {"원본" if real else MOODS[k]}, 얼굴 맞춤 {" ".join(log)}, 눈 {ey:.0f}')
     return dict(zip([''] + ['_' + m for m in MOODS] + ['_blink'], out)), S, cx
 
+def enlarge(g, a, zoom):
+    """원본이 없는 인물을 키운다. 계단이 지지 않게 모서리를 살려 네 배로 늘린 다음 골라 찍는다"""
+    v = np.where(a, (g << np.array([16, 8, 0])).sum(2), -1)
+    for _ in range(2):
+        p = np.pad(v, 1, mode='edge'); u, d, l, r = p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]; ok = (u != d) & (l != r); o = np.repeat(np.repeat(v, 2, 0), 2, 1)
+        for (y, x), p1, p2 in (((0, 0), u, l), ((0, 1), u, r), ((1, 0), d, l), ((1, 1), d, r)): o[y::2, x::2] = np.where(ok & (p1 == p2), p1, v)
+        v = o
+    h, w = (int(z * zoom) for z in a.shape); v = v[((np.arange(h) + .5) * 4 / zoom).astype(int)][:, ((np.arange(w) + .5) * 4 / zoom).astype(int)]; a = v >= 0; v = np.where(a, v, 0)
+    return np.stack([v >> 16 & 255, v >> 8 & 255, v & 255], 2), a
+
+def stand(G, A, n):
+    """키 맞추기: 정수리를 정해진 줄에 놓는다. 몸이 모자라면 가슴 아래 옷감을 조금 늘인다"""
+    d = tall(n) - crest(A)
+    if d >= 0: return shift(G, A, d, 0, A.shape)
+    y = np.arange(HIGH) - d; k = HIGH - 90; far = y > k; y[far] = (k + (y[far] - k) * (HIGH - 1 - k) / (HIGH - 1 - d - k)).round().astype(int); return G[y], A[y]
+
 def single(path, org, n):
     if os.path.exists(f'{org}/{n}.png'):
-        g, s, *_ = redraw(Image.open(f'{org}/{n}.png').convert('RGB'), n, 328); return palette([g], s, s)[0], s, g.shape[1] / 2
-    g, a = load(path); h, w = a.shape; g, s = outline(g, a, n); return palette([clusters(g, s, oval((h, w), h * .26, h * .58, w * .33, w * .67))], s, s)[0], s, w / 2
+        im = Image.open(f'{org}/{n}.png').convert('RGB'); s = redraw(im, n, 328)[1]; zoom = max(1, (HIGH - tall(n) + 2) / (len(s) - crest(s)))    # 작게 그려진 인물은 키가 맞게 크게 찍는다
+        g, s, *_ = redraw(im, n, 328, zoom); return palette([g], s, s)[0], s, g.shape[1] / 2
+    g, a = load(path); zoom = max(1, (HIGH - tall(n) + 2) / (len(a) - crest(a)))
+    if zoom > 1.02: g, a = enlarge(g, a, zoom)
+    h, w = a.shape; g, s = outline(g, a, n); return palette([clusters(g, s, oval((h, w), h * .26, h * .58, w * .33, w * .67))], s, s)[0], s, w / 2
 
 def small(src, dst, n):
     """SD 그림: 떨어진 점과 한 칸짜리 돌기만 털고 외곽선을 1px로 잇는다"""
@@ -204,7 +226,7 @@ def work(src, dst, org, n):
         G, A = widen(g[:HIGH - 10], s[:HIGH - 10], 60); on = np.nonzero(A.any(0))[0]; far = max(on[-1] - w / 2 - 60, w / 2 + 60 - on[0]) + 1; room = WIDE // 2 - 3
         if far > room:                                                # 아주 넓은 외투는 소매 쪽만 조금 좁혀 판 안에 다 들어오게
             x = np.arange(G.shape[1]) - w // 2 - 60; t = np.where(abs(x) > 130, np.sign(x) * (130 + (abs(x) - 130) * (far - 130) / (room - 130)), x).round().astype(int) + w // 2 + 60; t = t.clip(0, G.shape[1] - 1); G, A = G[:, t], A[:, t]
-        G, A = shift(G, A, HIGH - min(h, HIGH - 10), WIDE // 2 - 60 - w // 2, (HIGH, WIDE))
+        G, A = shift(G, A, HIGH - min(h, HIGH - 10), WIDE // 2 - 60 - w // 2, (HIGH, WIDE)); G, A = stand(G, A, n)
         save(Image.fromarray(np.dstack([G, A * 255]).astype('uint8')), f'{dst}/{n}{k}.png')
 
 if __name__ == '__main__':

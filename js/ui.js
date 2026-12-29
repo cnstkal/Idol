@@ -14,7 +14,7 @@ const NAMES = { ...SENIOR, boss: '대표님', chief: '한지영 과장', designe
 // 턴을 시작할 때의 상태와 난수 씨앗, 그 뒤에 누른 것을 차례로 적어둔다. 다시 열면 똑같이 되감아서 멈춘 대사까지 간다
 const NOW = SAVE + '-now', realRandom = Math.random;
 let run = null, scriptId;
-const version = () => scriptId ??= [...JSON.stringify([PROLOGUE, MAIN, RANDOM, PERSONAL, SIDE, LOAN, SOCK_ENDING])].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
+const version = () => scriptId ??= [...JSON.stringify([PROLOGUE, MAIN, RANDOM, PERSONAL, ARCS, SIDE, LOAN, SOCK_ENDING])].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
 function reseed() {
   let a = (run.seed + run.at * 2654435761) >>> 0;
   Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -260,14 +260,17 @@ async function nextTurn() {
   // 정해진 때가 되면 사건, 신뢰가 쌓이면 멤버 이야기, 아니면 가끔 랜덤 이벤트
   const side = nextSide();
   const open = !side && everyone().find(m => { const ep = (PERSONAL[m.id] || [])[m.story]; return ep && m.trust >= ep.at && !m.rest; });
+  let arc;
   if (side) await play(side.s);
   else if (open) {
     const ep = PERSONAL[open.id][open.story++];
     await play([...ep.s, ...(open.story === 1 ? [`{${open.id}:이가} 한 단계 성장했다. 앞으로 레슨 효율이 15% 오른다.`] : [])]);
-  } else if (S.turn > 2 && Math.random() < (MAIN[S.turn + 1] ? .3 : 1)) {
+  } else if (!(arc = nextArc()) && S.turn > 2 && Math.random() < (MAIN[S.turn + 1] ? .3 : 1)) {
     const pool = RANDOM.filter(e => !S.seen[e.id] && (!e.d || debuted()) && S.turn >= (e.min || 0));
     if (pool.length) { const e = pick(pool); S.seen[e.id] = 1; await play(e.s, { m: pick(S.members).id }); }
   }
+  if (!arc) arc = nextArc();
+  if (arc) await play([`${fullName(arc.id)}의 이야기 ${arc.n}. 〈${arc.t}〉`, ...arc.s], {}, (arc.s[0] || {}).bg);
   if (await broke()) return;
   S.turn++;
   const main = MAIN[S.turn];

@@ -30,13 +30,14 @@ const LIVE = (() => {
   };
   const draw = (g, name, k, air) => {
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
-    const base = `assets/bg/${name}`, sky = SKY.has(name) && load(`${base}_sky.png`), strip = load(`${base}_live.png`);
+    const base = `assets/bg/${name}`, sky = SKY.has(name) && load(`${base}_sky.png`), strip = load(`${base}_live.png`), still = load(`${base}.png`);
     if (sky) {   // 구름을 먼저 그리고 하늘 모양으로 잘라낸 다음, 그 밑에 맨 하늘을 깐다
       const h = sky.naturalHeight / 2, w = W * 2, x = -(k / 5 | 0) % w;
       g.drawImage(sky, 0, h, w, h, x, 0, w, h); g.drawImage(sky, 0, h, w, h, x + w, 0, w, h);
       g.globalCompositeOperation = 'destination-in'; g.drawImage(sky, 0, 0, W, h, 0, 0, W, h);
       g.globalCompositeOperation = 'destination-over'; g.drawImage(sky, 0, 0, W, h, 0, 0, W, h); g.globalCompositeOperation = 'source-over';
     }
+    if (still) { g.globalCompositeOperation = 'destination-over'; g.drawImage(still, 0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
     if (strip) g.drawImage(strip, 0, (k % FRAMES) * H, W, H, 0, 0, W, H);
     for (const a of air) a.list.forEach((p, i) => { if (++p.t > p.life) a.list[i] = p = a.make(); a.draw(g, p); });
     g.globalAlpha = 1;

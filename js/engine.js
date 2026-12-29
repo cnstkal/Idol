@@ -193,6 +193,18 @@ function nextSide() {
   return e;
 }
 
+// 이번 턴에 열릴 멤버의 서사(js/story_arc.js). 제일 오래 기다린 것부터 한 번에 하나. 예전 저장에서 한참 지나버린 장은 건너뛴다
+function nextArc() {
+  let due = null;
+  for (const m of everyone()) {
+    const list = ARCS[m.id] || []; m.arc = m.arc || 0;
+    while (list[m.arc] && S.turn > list[m.arc].min + 14) m.arc++;
+    const a = list[m.arc]; if (a && S.turn >= a.min && (!due || a.min < due.a.min)) due = { m, a };
+  }
+  if (!due) return null;
+  due.m.arc++; return { ...due.a, id: due.m.id, n: due.m.arc };
+}
+
 // ---- 활동(데뷔/컴백) ----
 const SELF = ['', '제목없음_진짜최종', '', '열 명', '왼쪽부터 세 번째', '정수기 소리', '우리가 안 친한 이유', '여덟 개의 방'];
 function demoList(T = S) {
