@@ -8,7 +8,7 @@ const won = n => `${num(n)}만원`;
 const signed = n => `<span class="${n < 0 ? 'down' : 'up'}">${n < 0 ? '−' : '+'}${num(Math.abs(n))}</span>`;
 const fxHtml = list => list.length ? `<div class="fx">${list.map(f => `<span class="${f.up ? 'up' : 'down'}">${f.t}</span>`).join('')}</div>` : '';
 const statBar = (label, v, cls = '') => `<div class="stat ${cls}"><span>${label}</span><i><b style="width:${v}%"></b></i><span class="num">${Math.round(v)}</span></div>`;
-const NAMES = { boss: '대표님', chief: '한지영 과장', designer: '디자이너', fanmanager: '팬 매니저', fanmanager2: '새 팬 매니저', manager: '매니저', boyfriend: '이윤재', ceo2: '선배 팀 대표', senior: SENIOR.name, jinha: SENIOR.jinha, taeyul: SENIOR.taeyul, producer: '윤해인 프로듀서' };
+const NAMES = { ...SENIOR, boss: '대표님', chief: '한지영 과장', designer: '디자이너', fanmanager: '팬 매니저', fanmanager2: '새 팬 매니저', manager: '매니저', boyfriend: '이윤재', ceo2: '선배 팀 대표', senior: SENIOR.name, jinha: SENIOR.jinha, taeyul: SENIOR.taeyul, producer: '윤해인 프로듀서' };
 
 // 창을 띄우고 data-v 버튼을 기다린다
 function sheet(html, bind) {

@@ -64,7 +64,7 @@ function josa(w, j) {
 function fmt(t, ctx = {}) {
   return t.replace(/\{(\w+)(?::([^}]+))?\}/g, (_, k, j) => {
     const w = k === 'me' ? S.me : k === 'group' ? (S.group || '우리 팀') : k === 'fandom' ? S.fandom : k === 'girl' ? ((S.g && S.g.group) || '여자 팀') : k === 'girlfandom' ? S.g.fandom
-      : k === 'senior' ? SENIOR.name : k === 'seniorGroup' ? SENIOR.group : k === 'jinha' || k === 'taeyul' ? SENIOR[k] : cand(k) ? nick(k)
+      : k === 'senior' ? SENIOR.name : k === 'seniorGroup' ? SENIOR.group : k !== 'name' && SENIOR[k] ? SENIOR[k] : cand(k) ? nick(k)
       : role(k) ? nick(role(k)) : ctx[k] ? (cand(ctx[k]) ? nick(ctx[k]) : ctx[k]) : k;
     return j ? josa(w, j) : w;
   });
