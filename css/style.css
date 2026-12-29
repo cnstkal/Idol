@@ -136,3 +136,5 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .vn[data-bg=hospital] { background-color: #e4eef0; } .vn[data-bg=hospital]::before { background: #b7cdd2; }
 
 .title .hint { font-size: 13px; text-align: center; margin: 0; opacity: .85; }
+
+.names { display: grid; gap: 12px; } .names label { display: grid; gap: 4px; margin: 0; font-weight: 400; } .names span { font-size: 14px; }

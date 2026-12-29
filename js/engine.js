@@ -65,6 +65,8 @@ function josa(w, j) {
   if (j === '과와') return w + (b ? '과' : '와');
   if (j === '이라는') return w + (b ? '이라는' : '라는');
   if (j === '이') return w + (b ? '이' : '');
+  if (j === '였다') return w + (b ? '이었다' : '였다');
+  if (j === '이다') return w + (b ? '이다' : '다');
   if (j === '으로') return w + (b && b !== 8 ? '으로' : '로');
   return w;
 }
