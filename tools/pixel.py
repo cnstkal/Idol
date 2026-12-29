@@ -6,7 +6,8 @@ from collections import deque
 import numpy as np
 from PIL import Image
 
-SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4', 'haeyul': '44ff92d2', 'grandma': 'aa41c365', 'granddaughter': '4cada7c9', 'boyfriend': 'e3080850'}
+SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4', 'haeyul': '44ff92d2', 'grandma': 'aa41c365', 'granddaughter': '4cada7c9', 'boyfriend': 'e3080850',
+       'senior': 'fc47dcd6', 'jinha': '3d6b236d', 'taeyul': '27821677', 'dojun': '3c5e3633', 'jidam': 'e6ee933f', 'ryuwon': '42885a76', 'igang': '76f8103e', 'seon': '12ec70ac'}
 # 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치 (넷째 값은 위쪽 여백을 덜어낼 픽셀)
 SHEET = {
     'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
@@ -17,7 +18,7 @@ SHEET = {
 MOODS = ('happy', 'sad', 'angry', 'surprise')
 CELL, COLORS, CAP = 4, 40, 12
 INK = (28, 22, 44)
-GRAY = ('jaeo', 'grandma')                       # 머리색이 배경과 비슷해 안쪽을 비우면 안 되는 인물
+GRAY = ('jaeo', 'grandma', 'jinha')                       # 머리색이 배경과 비슷해 안쪽을 비우면 안 되는 인물
 
 def grid(im, CELL):
     a = np.asarray(im.convert('RGB')).astype(int)
@@ -63,14 +64,14 @@ def redraw(name, im, cell=CELL):
     face = lambda ys, xs: girl and h * .36 < np.mean(ys) < h * .56 and abs(np.mean(xs) - w * .52) < w * .12
     for p in parts(dist < 30):
         ys, xs = zip(*p)
-        if face(ys, xs) or (girl and min(ys) > h * .6): continue
+        if face(ys, xs) or (name in ('granddaughter', 'dojun') and min(ys) > h * .6): continue
         edge = min(xs) == 0 or max(xs) == w - 1 or min(ys) == 0
         if edge or (name not in GRAY + ('jaemin',) and len(p) > 3 and max(ys) < h * .55 and np.mean([dist[i] for i in p]) < 20): alpha[ys, xs] = False
     for p in parts(alpha & (dist < 46)):         # 머리카락 고리 안쪽에 갇힌 배경
         ys, xs = zip(*p); m = np.mean([dist[i] for i in p])
         if face(ys, xs): continue
         if girl and h * .45 < min(ys) and max(ys) < h * .63 and len(p) > 3 and m < 27 and abs(np.mean(xs) - w * .52) > w * .12: alpha[ys, xs] = False
-        if name != 'grandma' and max(ys) < h * .5 and (len(p) > 14 and m < 13 if name == 'jaeo' else len(p) > 8 and m < 27): alpha[ys, xs] = False
+        if name not in ('grandma', 'jinha') and max(ys) < h * .5 and (len(p) > 14 and m < 13 if name == 'jaeo' else len(p) > 8 and m < 27): alpha[ys, xs] = False
     if True:                                     # 머리 둘레에 남은 배경빛 점 벗겨내기
         yy, xx = np.mgrid[:h, :w]; away = (np.abs(xx - w * .52) > w * .16) | (yy < h * .22)
         for p in parts(alpha & away & (yy < h * (.64 if name == 'chief' else .5)) & (dist < (40 if name == 'chief' else 24))):
