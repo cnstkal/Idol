@@ -45,9 +45,14 @@ async function play(steps, ctx = {}, bg = 'office') {
     };
     vn.addEventListener('click', done); document.addEventListener('keydown', done);
   });
+  const idOf = who => role(who) || (ctx[who] && cand(ctx[who]) ? ctx[who] : who);
+  const warm = list => list.forEach(s => {
+    if (Array.isArray(s)) { if (s[0] !== 'me') preload(idOf(s[0]), s[2]); }
+    else if (s.c) s.c.forEach(c => warm(c[2] || []));
+  });
   const show = async (who, text, mood, fx = []) => {
     open();
-    const id = role(who) || (ctx[who] && cand(ctx[who]) ? ctx[who] : who);
+    const id = idOf(who);
     const name = !who ? '' : who === 'me' ? S.me : NAMES[who] || (cand(id) ? fullName(id) : who);
     $('.who', vn).innerHTML = who && who !== 'me' ? sprite(id, mood) : '';
     $('.box', vn).innerHTML = `<div class="name">${name}</div><p class="line">${fmt(text, ctx)}</p>${fxHtml(fx)}<span class="next" aria-hidden="true">▼</span>`;
@@ -81,6 +86,7 @@ async function play(steps, ctx = {}, bg = 'office') {
       }
     }
   };
+  warm(steps);
   await run(steps);
   layer.innerHTML = '';
 }

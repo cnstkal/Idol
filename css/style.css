@@ -21,7 +21,6 @@ h1 { font-size: 24px; line-height: 1.35; } h2 { font-size: 18px; line-height: 1.
 
 .sprite { position: relative; display: block; width: 100%; height: 100%; }
 .sprite svg, .sprite img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
-.sprite.has svg { display: none; }
 /* 작은 칸에서는 얼굴만 크게 */
 .photo .sprite, .row .sprite, .face .sprite, .title .sprite { overflow: hidden; }
 .photo .sprite.has img, .row .sprite.has img, .face .sprite.has img, .title .sprite.has img { inset: auto; left: 50%; top: 0; width: auto; max-width: none; height: 165%; transform: translateX(-50%); image-rendering: auto; }
@@ -83,9 +82,12 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .vn[data-bg=car] { background-color: #3a4066; } .vn[data-bg=car]::before { background: #22253f; }
 .vn[data-bg=home] { background-color: #ecc9d4; } .vn[data-bg=home]::before { background: #c497a8; }
 .vn[data-bg=hall] { background-color: #cfd6da; } .vn[data-bg=hall]::before { background: #8fa0a8; }
+.vn[data-bg=sea] { background-color: #a9d8ec; } .vn[data-bg=sea]::before { background: #3f86ad; }
+.vn[data-bg=village] { background-color: #bfe0ee; } .vn[data-bg=village]::before { background: #6f9a4c; }
+.vn[data-bg=booth] { background-color: #5a4a5e; } .vn[data-bg=booth]::before { background: #3a2f42; }
 .vn[style*=url]::before { display: none; }
-.vn .who { position: relative; width: min(328px, 92vw); height: min(312px, 46dvh); }
-.box { position: relative; width: min(760px, 100%); max-height: 62dvh; overflow: auto; background: #fff; border: 3px solid var(--ink); padding: 14px 18px 18px; min-height: 168px; margin-bottom: max(12px, env(safe-area-inset-bottom)); }
+.vn .who { position: relative; width: min(328px, 92vw); height: min(312px, 42dvh); }
+.box { position: relative; width: min(760px, 100%); max-height: 62dvh; overflow: auto; background: #fff; border: 3px solid var(--ink); padding: 14px 18px 18px; min-height: max(168px, 32dvh); margin-bottom: max(12px, env(safe-area-inset-bottom)); }
 @media (max-width: 760px) { .box { border-width: 3px 0 0; margin: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }
 .box .name { font-weight: 700; color: var(--blue); min-height: 24px; } .box .line { font-size: 17px; line-height: 1.7; }
 .box .next { position: absolute; right: 16px; bottom: 10px; animation: bob 1s steps(2) infinite; }

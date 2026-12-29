@@ -183,10 +183,10 @@ function runWeek() {
 }
 
 // ---- 활동(데뷔/컴백) ----
-const SELF = ['', '제목없음_진짜최종', '', '열 명', '왼쪽부터 세 번째', '정수기 소리', '우리가 안 친한 이유'];
+const SELF = ['', '제목없음_진짜최종', '', '열 명', '왼쪽부터 세 번째', '정수기 소리', '우리가 안 친한 이유', '여덟 개의 방'];
 function demoList(T = S) {
   const n = T.releases.length;
-  if (T.girls) return n ? [...GIRL_MOVIE] : [...GIRL_DEBUT];
+  if (T.girls) return [...(n > 1 ? GIRL_NIGHTS : n ? GIRL_MOVIE : GIRL_DEBUT)];
   if (n === 2) return [...GLOBAL_SONGS];
   const used = S.releases.map(r => r.id), out = [];
   const pool = SONGS.filter(s => !used.includes(s.id)).sort(() => Math.random() - .5);
