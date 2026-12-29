@@ -134,3 +134,5 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .auto { margin-bottom: 14px; } .auto[aria-pressed=true], .auto[aria-pressed=true]:hover { background: var(--yellow) !important; color: var(--ink); }
 .vn[data-bg=theater] { background-color: #6b2f45; } .vn[data-bg=theater]::before { background: #a9794f; }
 .vn[data-bg=hospital] { background-color: #e4eef0; } .vn[data-bg=hospital]::before { background: #b7cdd2; }
+
+.title .hint { font-size: 13px; text-align: center; margin: 0; opacity: .85; }

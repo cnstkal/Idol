@@ -2,7 +2,22 @@
 const $ = (q, el = document) => el.querySelector(q);
 const app = $('#app'), layer = $('#layer');
 const SAVE = 'jungso-save3';
-const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ok: true, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); store.ok = true; } catch { store.ok = false; } }, del: k => { try { localStorage.removeItem(k); } catch { /* 무시 */ } } };
+// 저장은 localStorage에 하고, 탭(window.name)과 IndexedDB에도 똑같이 적어둔다. 하나가 막히거나 비워져도 나머지에서 되살린다
+const store = (() => {
+  let all = {}, db = null; const TAG = 'jungso:';
+  const read = () => { const o = {}; for (const k of [SAVE, SAVE + '-now', SAVE + '-home']) { const v = localStorage.getItem(k); if (v) o[k] = v; } return o; };
+  try { all = read(); } catch { /* 막힌 브라우저 */ }
+  if (!all[SAVE] && !all[SAVE + '-now'] && window.name.startsWith(TAG)) try { all = JSON.parse(window.name.slice(TAG.length)); } catch { all = {}; }
+  const opened = new Promise(res => { try { const q = indexedDB.open('jungso', 1); q.onupgradeneeded = () => q.result.createObjectStore('s'); q.onsuccess = () => { db = q.result; res(); }; q.onerror = q.onblocked = () => res(); setTimeout(res, 1500); } catch { res(); } });
+  const mirror = () => { try { window.name = TAG + JSON.stringify(all); } catch { /* 무시 */ } opened.then(() => { try { db && db.transaction('s', 'readwrite').objectStore('s').put({ ...all }, 'all'); } catch { /* 무시 */ } }); };
+  const me = { ok: true,
+    get: k => { try { return JSON.parse(all[k] ?? null); } catch { return null; } },
+    set: (k, v) => { all[k] = JSON.stringify(v); try { localStorage.setItem(k, all[k]); me.ok = true; } catch { me.ok = false; } mirror(); },
+    del: k => { delete all[k]; try { localStorage.removeItem(k); } catch { /* 무시 */ } mirror(); },
+    // IndexedDB에만 남아 있으면 가져온다. 가져왔으면 true
+    recover: async () => { await opened; const v = db && await new Promise(res => { try { const q = db.transaction('s').objectStore('s').get('all'); q.onsuccess = () => res(q.result); q.onerror = () => res(null); } catch { res(null); } }); if (!v || all[SAVE] || all[SAVE + '-now'] || !(v[SAVE] || v[SAVE + '-now'])) return false; for (const k in v) me.set(k, JSON.parse(v[k])); return true; } };
+  return me;
+})();
 const clean = s => s.replace(/[<>&"'{}$]/g, '').trim();
 const won = n => `${num(n)}만원`;
 const signed = n => `<span class="${n < 0 ? 'down' : 'up'}">${n < 0 ? '−' : '+'}${num(Math.abs(n))}</span>`;
@@ -153,7 +168,7 @@ function titleScreen() {
   S = null; layer.innerHTML = '';
   app.innerHTML = `<div class="title"><div class="logo"><h1>중소의 기적</h1><p>양말 회사에 입사했는데,<br>한 달 만에 아이돌을 키우게 됐다.</p></div>
     <div class="line">${[...(save && save.g ? [GIRLS.slice(0, 5), GIRLS.slice(5)] : []), ...[['jaemin', 'gyubin', 'yuchan', 'junseo'], ['siheon', 'hyeonjun', 'jaeo', 'hwayoung']].map(l => l.map(id => ({ id })))].map(l => `<div>${l.map(c => `<span>${mini(c.id)}</span>`).join('')}</div>`).join('')}</div>
-    <div class="stack">${any ? `<button class="primary" id="cont">이어하기 (${now && now.kind !== 'turn' ? '첫 출근' : `${save.group || '연습생'}, ${dateLabel(save.turn)}`})</button>` : ''}<button class="${any ? '' : 'primary'}" id="new">처음부터 시작</button><button class="plain" id="load">저장 파일 불러오기</button></div></div>`;
+    <div class="stack">${any ? `<button class="primary" id="cont">이어하기 (${now && now.kind !== 'turn' ? '첫 출근' : `${save.group || '연습생'}, ${dateLabel(save.turn)}`})</button>` : ''}<button class="${any ? '' : 'primary'}" id="new">처음부터 시작</button><button class="plain" id="load">저장 파일 불러오기</button>${any ? '' : `<p class="hint">${/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|; wv\)/i.test(navigator.userAgent) || !store.ok ? '앱 안에서 연 창은 진행이 지워질 수 있어요. Safari나 Chrome에서 열어주세요.' : '하던 게임이 안 보이면, 처음 하던 브라우저에서 열어주세요.'}</p>`}</div></div>`;
   $('#load').onclick = importSave;
   if (any) $('#cont').onclick = proceed;
   $('#new').onclick = async () => { if (!any || await sheet(`<h2>처음부터 시작할까요?</h2><p>지금 저장된 진행은 지워져요.</p><button class="primary" data-v="y">새로 시작</button><button data-v="">취소</button>`)) setup(); };
@@ -299,8 +314,9 @@ async function nextTurn() {
 async function broke() {
   if (S.money >= 0) return false;
   if (S.loans < 2) { S.loans++; await play(LOAN); if (S.money < 0) S.money = 100; return false; }
-  await play(SOCK_ENDING); store.del(SAVE);
-  summary('다시, 어라운드상사', '자금이 바닥났다. 다음엔 행사와 지출을 조금 더 챙겨보자.');
+  await play(SOCK_ENDING);
+  const back = store.get(SAVE); if (back) { back.money = Math.max(0, back.money) + 800; store.set(SAVE, back); }   // 저장은 지우지 않는다. 이번 턴 앞에서 다시 해볼 수 있다
+  summary('다시, 어라운드상사', '자금이 바닥났다. 타이틀에서 이어하기를 누르면 과장님이 비상금 800만원을 들고 이번 턴 앞에서 기다린다. 행사와 지출을 조금 더 챙겨보자.');
   return true;
 }
 
@@ -362,4 +378,6 @@ const finalScreen = () => { const [t, d] = finale(); summary(t, `${d} 〈중소�
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});   // 브라우저가 저장을 함부로 비우지 않게 부탁한다
 document.addEventListener('dblclick', e => e.preventDefault());   // 두 번 탭 확대 막기 (touch-action을 모르는 브라우저용)
 // 새로고침하거나 껐다 켜면 보던 장면에서 바로 이어진다. 타이틀로 나갔을 때만 타이틀에서 시작한다
-try { if (!store.get(HOME) && (store.get(SAVE) || store.get(NOW))) proceed(); else titleScreen(); } catch (e) { console.error(e); titleScreen(); }
+const boot = () => { try { if (!store.get(HOME) && (store.get(SAVE) || store.get(NOW))) proceed(); else titleScreen(); } catch (e) { console.error(e); titleScreen(); } };
+boot();
+if (!store.get(SAVE) && !store.get(NOW)) store.recover().then(ok => { if (ok && $('.title')) boot(); });
