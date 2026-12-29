@@ -12,35 +12,38 @@ const NAMES = { ...SENIOR, boss: '대표님', chief: '한지영 과장', designe
 
 // ---- 읽던 곳에서 이어하기 ----
 // 턴을 시작할 때의 상태와 난수 씨앗, 그 뒤에 누른 것을 차례로 적어둔다. 다시 열면 똑같이 되감아서 멈춘 대사까지 간다
-const NOW = SAVE + '-now', realRandom = Math.random;
-let run = null, scriptId;
-const version = () => scriptId ??= [...JSON.stringify([PROLOGUE, MAIN, RANDOM, PERSONAL, ARCS, SIDE, LOAN, SOCK_ENDING])].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7);
+const NOW = SAVE + '-now', HOME = SAVE + '-home', realRandom = Math.random;
+let run = null, showing = '';
 function reseed() {
   let a = (run.seed + run.at * 2654435761) >>> 0;
   Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
-function startRun(kind) { run = { v: version(), kind, snap: JSON.stringify(S), seed: Math.floor(realRandom() * 2 ** 32), log: [], at: 0 }; store.set(NOW, run); reseed(); }
+function startRun(kind) { run = { kind, snap: JSON.stringify(S), seed: Math.floor(realRandom() * 2 ** 32), log: [], at: 0 }; store.set(NOW, run); reseed(); }
 function endRun() { run = null; Math.random = realRandom; store.del(NOW); }
 // 사람이 누르는 것은 전부 여기를 지난다
 async function input(live) {
   if (!run) return live();
   if (run.at < run.log.length) { const v = run.log[run.at++]; reseed(); return v; }
+  // 멈춰 있던 대사를 적어둔다. 게임이 업데이트되어 되감은 끝이 다른 대사면 그 턴의 처음으로 돌아간다
+  if (run.back && run.line && run.line !== showing) throw new Error('대본이 바뀜');
+  run.back = false; run.line = showing; store.set(NOW, run);
   const v = await live();
   if (run) { run.log.push(v); run.at++; store.set(NOW, run); reseed(); }
   return v;
 }
 async function resume(now) {
-  const same = now.v === version();
-  S = upgrade(JSON.parse(now.snap));
-  if (now.kind === 'turn') hub(); else app.innerHTML = '';
-  if (now.kind === 'turn' && !same) return;            // 대본이 바뀌었으면 그 턴의 처음으로
-  if (same) { run = { ...now, at: 0 }; store.set(NOW, run); reseed(); } else startRun('prologue');
+  const start = () => { S = upgrade(JSON.parse(now.snap)); if (now.kind === 'turn') { hub(); window.scrollTo(0, 0); } else app.innerHTML = ''; };
+  start(); run = { ...now, at: 0, back: true }; store.set(NOW, now); reseed();
   try { await (now.kind === 'turn' ? nextTurn() : prologue()); }
-  catch (e) { console.error(e); layer.innerHTML = ''; S = upgrade(JSON.parse(now.snap)); if (!S.feed.length) pushFeed(); hub(); }
+  catch (e) {
+    console.warn(e); layer.innerHTML = ''; start();
+    if (now.kind === 'turn') { if (!S.feed.length) pushFeed(); hub(); } else { startRun('prologue'); prologue(); }
+  }
 }
 
 // 창을 띄우고 data-v 버튼을 기다린다
 async function sheet(html, bind) {
+  showing = (html.match(/<h2>(.*?)<\/h2>/) || [])[1] || '';
   const v = await input(() => openSheet(html, bind));
   layer.innerHTML = '';
   return v;
@@ -89,10 +92,11 @@ async function play(steps, ctx = {}, bg = 'office') {
   });
   const show = async (who, text, mood, fx = []) => {
     open();
+    showing = text;
     const id = idOf(who);
     const name = !who ? '' : who === 'me' ? S.me : NAMES[who] || (cand(id) ? fullName(id) : who);
     face($('.who', vn), who && who !== 'me' ? id : '', mood);
-    $('.box', vn).innerHTML = `<div class="name">${name}</div><p class="line">${fmt(text, ctx)}</p>${fxHtml(fx)}<span class="next" aria-hidden="true">▼</span>`;
+    $('.box', vn).innerHTML = `<div class="name">${name}</div><p class="line">${fmt(who ? text : plain(text), ctx)}</p>${fxHtml(fx)}<span class="next" aria-hidden="true">▼</span>`;
     await wait();
   };
   const run = async list => {
@@ -113,10 +117,10 @@ async function play(steps, ctx = {}, bg = 'office') {
       else if (s.leave) leave(s.leave);
       else if (s.evalStage) await evaluation(show, s.evalStage === 2 ? S.g : S);
       else if (s.c) {
-        open(); skipping = false;
+        open(); skipping = false; showing = s.c.map(c => c[0]).join('/');
         const box = $('.box', vn); const n = $('.next', box); if (n) n.remove();
         const d = document.createElement('div'); d.className = 'stack'; d.style.marginTop = '12px';
-        d.innerHTML = s.c.map((c, i) => `<button data-i="${i}">${fmt(c[0], ctx)}</button>`).join(''); box.append(d); box.scrollTop = 1e4;
+        d.innerHTML = s.c.map((c, i) => `<button data-i="${i}">${fmt(plain(c[0]), ctx)}</button>`).join(''); box.append(d); box.scrollTop = 1e4;
         const [i, skip] = await input(() => new Promise(r => { d.onclick = e => { const b = e.target.closest('[data-i]'); if (b) { e.stopPropagation(); r([+b.dataset.i, skipping]); } }; }));
         skipping = skip;
         const fx = applyFx(s.c[i][1], ctx);
@@ -151,11 +155,22 @@ function titleScreen() {
     <div class="line">${[...(save && save.g ? [GIRLS.slice(0, 5), GIRLS.slice(5)] : []), ...[['jaemin', 'gyubin', 'yuchan', 'junseo'], ['siheon', 'hyeonjun', 'jaeo', 'hwayoung']].map(l => l.map(id => ({ id })))].map(l => `<div>${l.map(c => `<span>${mini(c.id)}</span>`).join('')}</div>`).join('')}</div>
     <div class="stack">${any ? `<button class="primary" id="cont">이어하기 (${now && now.kind !== 'turn' ? '첫 출근' : `${save.group || '연습생'}, ${dateLabel(save.turn)}`})</button>` : ''}<button class="${any ? '' : 'primary'}" id="new">처음부터 시작</button><button class="plain" id="load">저장 파일 불러오기</button></div></div>`;
   $('#load').onclick = importSave;
-  if (any) $('#cont').onclick = () => { if (now) return resume(now); S = upgrade(save); if (S.done && S.turn >= LAST_TURN) finalScreen(); else { if (S.done) { S.done = false; pushFeed(); } hub(); window.scrollTo(0, 0); } };
+  if (any) $('#cont').onclick = proceed;
   $('#new').onclick = async () => { if (!any || await sheet(`<h2>처음부터 시작할까요?</h2><p>지금 저장된 진행은 지워져요.</p><button class="primary" data-v="y">새로 시작</button><button data-v="">취소</button>`)) setup(); };
 }
 
+// 마지막으로 보던 곳으로 간다
+function proceed() {
+  const save = store.get(SAVE), now = store.get(NOW); store.del(HOME);
+  if (now) return resume(now);
+  S = upgrade(save);
+  if (S.done && S.turn >= LAST_TURN) return finalScreen();
+  if (S.done) { S.done = false; pushFeed(); }
+  hub(); window.scrollTo(0, 0);
+}
+
 function setup() {
+  store.del(HOME);
   let perk = 'master';
   const btn = (n, v, cur, h) => `<button type="button" data-${n}="${v}" aria-pressed="${v === cur}">${h}</button>`;
   app.innerHTML = `<form class="form"><h1>입사 지원서</h1>
@@ -228,7 +243,7 @@ function hub() {
     : `<section><div class="head"><h2>내가 할 일</h2></div>${acts(1, ACTIONS, S.members, S.action, S.target)}</section>`}
   <section><div class="head"><h2>회사 상황</h2></div><div class="kv num"><span>팀워크</span><b>${num(S.team)}</b>${two ? `<span>여자 팀 팀워크</span><b>${num(S.g.team)}</b><span>스튜디오 모아 협업 신뢰</span><b>${num(S.collab)}</b>` : ''}<span>대표님 신뢰</span><b>${num(S.boss)}</b><span>과장님 신뢰</span><b>${num(S.chief)}</b><span>지금 유행</span><b>${S.knowTrend ? CONCEPTS[S.trend].t : '모름 (눈팅 필요)'}</b></div>${teams().map(songs).join('')}</section>
   <section><div class="head"><h2>비밀 덕계 타임라인</h2></div><div class="feed">${S.feed.map(t => `<p>${fmt(t, { x: S.feedWho })}</p>`).join('')}</div></section>
-  ${store.ok ? '' : '<p class="down" role="alert">이 브라우저에서 자동 저장이 막혀 있어요. 저장 파일을 꼭 내려받아주세요.</p>'}<button class="plain" id="export">저장 파일 내려받기</button><button class="plain" id="quit">타이틀로 나가기 (자동 저장돼요)</button></div></div>
+  ${store.ok ? '' : '<p class="down" role="alert">이 브라우저에서 자동 저장이 막혀 있어요. 시크릿 창이 아닌지 확인해주세요.</p>'}<p class="saved">진행은 자동으로 저장돼요. 껐다 켜도 보던 곳에서 이어져요.</p><button class="plain" id="quit">타이틀로 나가기</button><button class="plain" id="export">다른 기기로 옮기기 (저장 파일)</button></div></div>
   <div class="go"><button class="primary" id="run">2주 진행하기</button></div>`;
   cost();
   const press = (b, sel, root) => root.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -246,7 +261,7 @@ function hub() {
     }
     if (all || p || a || t) store.set(SAVE, S);
   };
-  $('#quit').onclick = () => { store.set(SAVE, S); titleScreen(); };
+  $('#quit').onclick = () => { store.set(SAVE, S); store.set(HOME, 1); titleScreen(); };
   $('#export').onclick = exportSave;
   $('#run').onclick = () => { startRun('turn'); nextTurn(); };
 }
@@ -340,10 +355,11 @@ function summary(title, desc) {
   const after = m => m.trust >= 70 ? '이제 별일 없어도 전화한다.' : m.trust >= 40 ? '가끔 새벽에 연락이 온다. 용건은 없다.' : '아직 조금 어색하다. 더 많이 이야기해야지.';
   app.innerHTML = `<div class="form"><div><h1>${title}</h1><p>${desc}</p></div><div class="kv num"><span>${S.group || '데뷔 전'} 팬</span><b>${num(S.fans)}명</b>${S.g ? `<span>${S.g.group || '여자 팀'} 팬</span><b>${num(S.g.fans)}명</b>` : ''}<span>인지도</span><b>${num(S.fame)}</b><span>남은 돈</span><b>${won(Math.max(0, S.money))}</b></div>
     <div class="rows">${everyone().map(m => `<div class="row two-col">${mini(m.id, 'happy')}<span><b>${fullName(m.id)}</b><br>${after(m)}</span></div>`).join('')}</div><button class="primary" id="again">타이틀로</button></div>`;
-  window.scrollTo(0, 0); $('#again').onclick = titleScreen;
+  window.scrollTo(0, 0); $('#again').onclick = () => { store.set(HOME, 1); titleScreen(); };
 }
 const finalScreen = () => { const [t, d] = finale(); summary(t, `${d} 〈중소의 기적〉 완결. 끝까지 함께해줘서 고마워요.`); };
 
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});   // 브라우저가 저장을 함부로 비우지 않게 부탁한다
 document.addEventListener('dblclick', e => e.preventDefault());   // 두 번 탭 확대 막기 (touch-action을 모르는 브라우저용)
-titleScreen();
+// 새로고침하거나 껐다 켜면 보던 장면에서 바로 이어진다. 타이틀로 나갔을 때만 타이틀에서 시작한다
+try { if (!store.get(HOME) && (store.get(SAVE) || store.get(NOW))) proceed(); else titleScreen(); } catch (e) { console.error(e); titleScreen(); }

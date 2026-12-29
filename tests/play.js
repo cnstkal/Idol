@@ -10,7 +10,7 @@ const { chromium } = require('playwright'), path = require('path');
   if (+from > 1) { // 해당 턴의 저장을 만들어 이어하기로 들어간다
     await p.evaluate(([me, t]) => { S = newState(me, 'master'); S.turn = t; ['siheon', 'jaeo', 'jaemin', 'yuchan', 'gyubin', 'hwayoung', 'junseo', 'hyeonjun'].slice(0, t > 11 ? 8 : 1).forEach(join); Object.assign(S, { group: '디아론', fandom: '정류장', fans: t > 56 ? 200000 : t > 31 ? 32000 : 900, money: t > 56 ? 14000 : 2000, done: [32, 44, 56].includes(t) }); RELEASE_TURNS.filter(x => x < t).forEach((x, i) => { const s = i === 2 ? GLOBAL_SONGS[0] : SONGS[i]; S.releases.push({ id: s.id, t: s.t, score: 60 }); }); if (t > 76) { startGirls(); if (t > 87) Object.assign(S.g, { group: '첫줄', fandom: '객석' }); GIRL_RELEASE_TURNS.filter(x => x < t).forEach(() => S.g.releases.push({ id: 'd1', t: '첫 번째 줄', score: 60 })); } pushFeed(); localStorage.setItem('jungso-save3', JSON.stringify(S)); }, [me, +from]);
     await p.evaluate(() => endRun());   // 첫 출근 장면의 이어하기 기록을 지운다
-    await p.reload(); await p.click('#cont');
+    await p.reload(); if (await p.$('#cont')) await p.click('#cont');
   }
   const taken = new Set(), once = async n => { if (!taken.has(n)) { taken.add(n); await shot(n); } };
   let bad = new Set(), end = '';

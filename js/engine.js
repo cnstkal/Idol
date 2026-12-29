@@ -77,6 +77,16 @@ function fmt(t, ctx = {}) {
   });
 }
 
+// 서술에서는 '시헌이는'이 아니라 '시헌은'으로 쓴다. 대본에는 편하게 써도 화면에 낼 때 바꾼다(fmt보다 먼저). 따옴표와 〈〉 안의 말은 그대로 둔다
+let CALLED;
+const JOSA = { 가: '이가', 는: '은는', 를: '을를', 와: '과와' };
+function plain(t) {
+  CALLED ??= new RegExp(`(?<![가-힣])(${[...CANDIDATES, ...GIRLS].map(c => nick(c.id)).filter(n => n.length === 2 && batchim(n)).join('|')})이(?:(가|는|를|와|로|였|에게|한테|의|도|만|부터|까지|처럼|보다|네|용|뿐|밖에|마저|조차|하고)|(?![가-힣]))`, 'g');
+  const swap = { 가: '이', 는: '은', 를: '을', 와: '과', 로: '으로', 였: '이었' };
+  return t.split(/("[^"]*"|〈[^〉]*〉)/).map((x, i) => i % 2 ? x : x.replace(/\{(\w+):n\}([가는를와])/g, (_, k, j) => `{${k}:${JOSA[j]}}`).replace(CALLED, (_, name, j, at) => j ? name + (swap[j] || j)
+    : name + (/^ (?!형|누나|언니|때문|말고|대신|옆|앞|뒤|쪽|혼자|덕분|일주일|게 )[가-힣]/.test(x.slice(at + _.length)) ? '의' : ''))).join('');
+}
+
 // 시헌이와 태율이의 갈래. 4부에서 다가가는 선택(near)을 두 번 이상 하면 사귀고, 아니면 형 동생으로 남는다
 const branch = s => (S.near >= 2 ? s.love : s.no);
 
@@ -144,8 +154,8 @@ function runTeam(T, rows, notes) {
     m.cond = clamp(m.cond + p.cond + 4);
     m.mental = clamp(m.mental + p.mental + (T.team > 60 ? 1 : 0));
     if (m.rest) m.rest--;
-    else if (m.cond < 15 && Math.random() < .5) { m.rest = 1; m.mental = clamp(m.mental - 6); notes.push(`${josa(nick(m.id), 'n')}가 과로로 쓰러졌다. 당분간 강제 휴식이다.`); }
-    if (m.mental < 12 && !m.rest) { m.rest = 1; m.mental = 40; m.trust = clamp(m.trust - 5); notes.push(`${josa(nick(m.id), 'n')}가 번아웃으로 쉰다. 더 일찍 알아챘어야 했다.`); }
+    else if (m.cond < 15 && Math.random() < .5) { m.rest = 1; m.mental = clamp(m.mental - 6); notes.push(`${josa(nick(m.id), '이가')} 과로로 쓰러졌다. 당분간 강제 휴식이다.`); }
+    if (m.mental < 12 && !m.rest) { m.rest = 1; m.mental = 40; m.trust = clamp(m.trust - 5); notes.push(`${josa(nick(m.id), '이가')} 번아웃으로 쉰다. 더 일찍 알아챘어야 했다.`); }
     rows.push(row);
   }
   T.team = clamp(T.team + .5);
@@ -155,7 +165,7 @@ function runTeam(T, rows, notes) {
 // 내가 한 일. T는 그 일을 한 팀
 function doAction(a, T, target) {
   const all = T.girls ? 'girls' : 'all', teamKey = T.girls ? 'gteam' : 'team';
-  if (a === 'talk') { const m = T.members.find(x => x.id === target) || T.members[0]; m.trust = clamp(m.trust + 13); m.mental = clamp(m.mental + 12); return `${josa(nick(m.id), 'n')}와 이야기했다. 신뢰 +13, 멘탈 +12`; }
+  if (a === 'talk') { const m = T.members.find(x => x.id === target) || T.members[0]; m.trust = clamp(m.trust + 13); m.mental = clamp(m.mental + 12); return `${josa(nick(m.id), '과와')} 이야기했다. 신뢰 +13, 멘탈 +12`; }
   if (a === 'snack') { S.money -= 20; applyFx({ [teamKey]: 6, [all]: { cond: 6, mental: 6, trust: 3 } }); return `${pick(['떡볶이', '치킨 두 마리', '편의점 컵라면 파티', '붕어빵 한 봉지'])}. 팀워크 +6, 전원 컨디션·멘탈 +6`; }
   if (a === 'sns') { const k = S.perk === 'master' ? 1.6 : 1, f = Math.round((6 + Math.min(T.fans, 60000) * .025 + S.fame * 1.2) * k * rnd(.7, 1.4)), p = .5 * k; T.fans += f; S.fame = clamp(S.fame + p); return `콘텐츠를 올렸다. 팬 +${num(f)}, 인지도 +${p.toFixed(1)}`; }
   if (a === 'monitor') { S.knowTrend = true; S.insight = Math.min(4, S.insight + 1); return `지금 유행은 "${CONCEPTS[S.trend].t}" 콘셉트. 다음 활동 점수 +${S.insight * 1.5}`; }

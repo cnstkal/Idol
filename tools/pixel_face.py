@@ -208,13 +208,11 @@ def single(path, org, n):
     h, w = a.shape; g, s = outline(g, a, n); return palette([clusters(g, s, oval((h, w), h * .26, h * .58, w * .33, w * .67))], s, s)[0], s, w / 2
 
 def small(src, dst, n):
-    """SD 그림: 떨어진 점과 한 칸짜리 돌기만 털고 외곽선을 1px로 잇는다"""
-    g, a = load(f'{src}/{n}.png'); h, w = a.shape; s = a.copy()
-    for _ in range(2): c = nd.convolve(s.astype(int), FULL.astype(int), mode='constant'); s = (s & (c > 3)) | (~s & (c > 5))
-    l, k = nd.label(s, CROSS); s = l == 1 + np.argmax(nd.sum(s, l, range(1, k + 1)))
-    ix = nd.distance_transform_edt(~a, return_distances=False, return_indices=True); g = np.where(a[:, :, None], g, g[ix[0], ix[1]])
-    p = np.pad(s, 1); rim = (p & ~nd.binary_erosion(p, CROSS))[1:-1, 1:-1]; yy, xx = np.mgrid[:h, :w]
-    g = clusters(g, s, (yy > h * .3) & (yy < h * .58) & (abs(xx - w / 2) < w * .3)); g[rim] = INK; g[~s] = 0
+    """SD 그림: 잔머리는 한 가닥도 깎지 않는다. 동떨어진 점만 털고, 선 가장자리에 묻은 배경 회색만 옆 선의 색으로 바꾼다"""
+    g, a = load(f'{src}/{n}.png'); l, k = nd.label(a, FULL); z = nd.sum(a, l, range(1, k + 1)); s = np.isin(l, [i + 1 for i in range(k) if z[i] >= 4])
+    p = np.pad(s, 1); rim = (p & ~nd.binary_erosion(p, CROSS))[1:-1, 1:-1]; tone = g.sum(2); top = np.mgrid[:len(s), :1][0] < len(s) * .62
+    stain = rim & top & (tone > 330) & (np.ptp(g, 2) < 40); keep = s & ~stain; ix = nd.distance_transform_edt(~(keep & (rim | (tone < 260))), return_distances=False, return_indices=True)
+    g = np.where(stain[:, :, None], g[ix[0], ix[1]], g); g[~s] = 0
     save(Image.fromarray(np.dstack([g, s * 255]).astype('uint8')), f'{dst}/{n}.png')
 
 def work(src, dst, org, n):

@@ -14,7 +14,7 @@ const { chromium } = require('playwright'), path = require('path');
     if (await p.$('#run:not([disabled])') && !await p.$('#layer *')) await p.click('#run');
     await p.waitForTimeout(130);
     if (i % 4 === 3) {
-      const a = await view(); await p.reload(); await p.click('#cont'); await p.waitForTimeout(80); const b = await view(); n++;
+      const a = await view(); await p.reload(); await p.waitForTimeout(120); const b = await view(); n++;
       if (a !== b && !/무대\\n/.test(a)) {   // 무대 미니게임은 처음부터 다시 한다
         bad++; console.log('다름', i, a.slice(0, 300), '\n', b.slice(0, 300)); }
     }
