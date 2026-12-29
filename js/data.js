@@ -28,7 +28,7 @@ const GIRLS = [
 
 // 선배 그룹은 모두 가상의 인물이다. 이름을 바꾸려면 여기만 고치면 된다
 // 8인조. name: 챌린지를 처음 받아준 선배, jinha: 나와 친해지는 래퍼, taeyul: 시헌이가 좋아하는 선배
-// seon: 리더, igang: 메인보컬, jidam: 메인댄서, ryuwon: 서브보컬, dojun: 막내
+// seon: 리더, igang: 메인보컬, jidam: 메인댄서, ryuwon: 서브보컬·서브댄서, dojun: 서브보컬
 const SENIOR = { group: '블랙마스트', name: '성하', jinha: '진하', taeyul: '태율', seon: '세온', igang: '이강', jidam: '지담', ryuwon: '류원', dojun: '도준' };
 
 const PLANS = {
