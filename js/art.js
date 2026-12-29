@@ -1,6 +1,7 @@
 /* 그림 자리. assets 폴더에 정해진 이름의 PNG를 넣으면 자동으로 쓰이고, 없으면 비워둔다.
    assets/characters/<id>.png         예: siheon.png
    assets/characters/<id>_<표정>.png   표정: happy sad angry surprise (선택)
+   assets/characters/<id>_blink.png   눈 감은 그림. 표정이 바뀔 때 사이에 끼운다 (선택)
    assets/sd/<id>.png                 작게 나오는 SD 그림 (멤버만)
    assets/bg/<이름>.png               배경(세로 그림). 목록은 README */
 const ART = { missing: new Set(), ready: new Map() };
@@ -17,6 +18,28 @@ function sprite(id, mood) {
   if (!files.length) return '';
   return `<span class="sprite has"><img src="${files[0]}" data-next="${files[1] || ''}" alt="" decoding="sync" onerror="artFail(this)"></span>`;
 }
+// 같은 인물의 표정이 바뀔 때는 눈을 한 번 감았다 뜨면서 바꾼다. 기본 얼굴로 가만히 있을 때도 가끔 깜빡인다
+const BLINK = 110, calm = matchMedia('(prefers-reduced-motion: reduce)');
+function face(el, id, mood) {
+  const html = id ? sprite(id, mood) : '', old = el.querySelector('img'), same = html && old && el.dataset.id === id, was = el.dataset.mood;
+  clearTimeout(el.timer); el.dataset.id = id || ''; el.dataset.mood = mood || '';
+  if (same && was === (mood || '') && !old.dataset.shut) { rest(el, id, mood); return; }
+  const shut = html && !calm.matches && ART.ready.get(blinkFile(id));
+  if (!same || !shut || !shut.complete || !shut.naturalWidth) { el.innerHTML = html; if (html) rest(el, id, mood); return; }
+  old.dataset.next = ''; old.dataset.shut = '1'; old.src = blinkFile(id);
+  el.timer = setTimeout(() => { el.innerHTML = html; rest(el, id, mood); }, BLINK);
+}
+const blinkFile = id => `assets/characters/${FILE[id] || id}_blink.png`;
+function rest(el, id, mood) {
+  if (mood || calm.matches) return;
+  el.timer = setTimeout(() => {
+    const img = el.querySelector('img'), shut = ART.ready.get(blinkFile(id)), open = img && img.getAttribute('src');
+    if (!img || !el.isConnected) return;
+    if (!shut || !shut.complete || !shut.naturalWidth) return rest(el, id, mood);
+    img.dataset.shut = '1'; img.src = blinkFile(id);
+    el.timer = setTimeout(() => { delete img.dataset.shut; img.src = open; rest(el, id, mood); }, BLINK);
+  }, 2600 + Math.random() * 3200);
+}
 // 작게 나오는 곳에는 SD 그림을 쓴다. 없으면 큰 그림의 얼굴을 보여준다
 const sdFile = id => `assets/sd/${id}.png`;
 function mini(id, mood) {
@@ -32,9 +55,10 @@ function artFail(el) {
 function preload(id, mood) {
   if (!known(id)) return;
   const f = spriteFiles(id, mood)[0];
+  if (mood !== 'blink') preload(id, 'blink');
   if (!f || ART.ready.has(f)) return;
   const i = new Image(); ART.ready.set(f, i);
-  i.onerror = () => { ART.missing.add(f); ART.ready.delete(f); if (mood) preload(id); };
+  i.onerror = () => { ART.missing.add(f); ART.ready.delete(f); if (mood && mood !== 'blink') preload(id); };
   i.src = f;
 }
 function preloadBg(name) {

@@ -66,7 +66,7 @@ async function play(steps, ctx = {}, bg = 'office') {
   const open = () => {
     if (vn && vn.isConnected) return;
     layer.innerHTML = `<div class="vn"><button class="skip">빨리 넘기기</button><div class="who"></div><div class="box" aria-live="polite"></div></div>`;
-    vn = $('.vn', layer); setBg(vn, bg);
+    vn = $('.vn', layer); setBg(vn, bg); LIVE.start(vn);
     $('.skip', vn).onclick = e => { e.stopPropagation(); skipping = true; vn.click(); };
   };
   const wait = async () => { if (!skipping && await input(tapped)) skipping = true; };
@@ -91,7 +91,7 @@ async function play(steps, ctx = {}, bg = 'office') {
     open();
     const id = idOf(who);
     const name = !who ? '' : who === 'me' ? S.me : NAMES[who] || (cand(id) ? fullName(id) : who);
-    $('.who', vn).innerHTML = who && who !== 'me' ? sprite(id, mood) : '';
+    face($('.who', vn), who && who !== 'me' ? id : '', mood);
     $('.box', vn).innerHTML = `<div class="name">${name}</div><p class="line">${fmt(text, ctx)}</p>${fxHtml(fx)}<span class="next" aria-hidden="true">▼</span>`;
     await wait();
   };
