@@ -24,7 +24,10 @@ function newState(me, perk) {
 // 예전 저장에 새로 생긴 값을 채운다
 const upgrade = s => {
   const n = { ...newState(s.me, s.perk), ...s };
-  if (n.g && n.g.members.some(m => !cand(m.id))) { n.g.members = GIRLS.map(girl); n.target2 = GIRLS[0].id; }   // 여자 팀이 다섯 명이던 때의 저장
+  if (n.g && n.g.members.some(m => !cand(m.id))) {   // 여자 팀이 다섯 명이던 때, 이름이 임시였던 때의 저장
+    const old = n.g.members;
+    n.g.members = GIRLS.map((c, i) => (old.length === GIRLS.length ? { ...old[i], id: c.id } : girl(c))); n.target2 = GIRLS[0].id;
+  }
   return n;
 };
 const girl = c => ({ id: c.id, ...Object.fromEntries(Object.entries(c.s).map(([k, v]) => [k, clamp(v + 6)])), cond: 85, mental: c.mental, trust: 20, rest: 0, story: 0, plan: 'dance' });
