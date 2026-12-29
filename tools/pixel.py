@@ -6,11 +6,11 @@ from collections import deque
 import numpy as np
 from PIL import Image
 
-SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '2bab546d', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4'}
+SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4'}
 # 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치
 SHEET = {
     'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
-    'hwayoung': ('29e17249', 2.26, -42.9), 'jaemin': ('5e9bedb1', 2.45, -76.0), 'yuchan': ('f6751e10', 2.30, -48.3), 'junseo': ('a349b2f8', 2.26, -36.2),
+    'hwayoung': ('29e17249', 2.26, -42.9), 'jaemin': ('5e9bedb1', 2.45, -76.0), 'yuchan': ('f6751e10', 2.32, -53.4), 'junseo': ('a349b2f8', 2.26, -36.2),
     'boss': ('b6bf1bbe', 2.84, -130.6), 'chief': ('4f243ef9', 2.11, -12.7), 'designer': ('32dcec07', 2.20, -11.0), 'fanmanager2': ('2cea3399', 2.26, -38.4), 'manager': ('b3af4106', 2.20, -33.0),
 }
 MOODS = ('happy', 'sad', 'angry', 'surprise')
