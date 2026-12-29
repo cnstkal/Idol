@@ -188,8 +188,8 @@ function titleScreen() {
   S = null; layer.innerHTML = '';
   app.innerHTML = `<div class="title"><div class="logo"><h1>중소의 기적</h1><p>양말 회사에 입사했는데,<br>한 달 만에 아이돌을 키우게 됐다.</p></div>
     <div class="line">${[...(save && save.g ? [GIRLS.slice(0, 5), GIRLS.slice(5)] : []), ...[['jaemin', 'gyubin', 'yuchan', 'junseo'], ['siheon', 'hyeonjun', 'jaeo', 'hwayoung']].map(l => l.map(id => ({ id })))].map(l => `<div>${l.map(c => `<span>${mini(c.id)}</span>`).join('')}</div>`).join('')}</div>
-    <div class="stack">${any ? `<button class="primary" id="cont">이어하기 (${now && now.kind !== 'turn' ? '첫 출근' : `${save.group || '연습생'}, ${dateLabel(save.turn)}`})</button>` : ''}<button class="${any ? '' : 'primary'}" id="new">처음부터 시작</button><button class="plain" id="names">선배 팀 이름 바꾸기</button><button class="plain" id="load">저장 파일 불러오기</button>${any ? '' : `<p class="hint">${/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|; wv\)/i.test(navigator.userAgent) || !store.ok ? '앱 안에서 연 창은 진행이 지워질 수 있어요. Safari나 Chrome에서 열어주세요.' : '하던 게임이 안 보이면, 처음 하던 브라우저에서 열어주세요.'}</p>`}</div></div>`;
-  $('#load').onclick = importSave; $('#names').onclick = renameSeniors;
+    <div class="stack"><button class="primary" id="cont"${any ? '' : ' disabled'}>이어하기 (${!any ? '저장된 게임 없음' : (now && now.kind !== 'turn') || !save ? '첫 출근' : `${save.group || '연습생'}, ${dateLabel(save.turn)}`})</button><button class="${any ? '' : 'primary'}" id="new">처음부터 시작</button><button class="plain" id="names">선배 팀 이름 바꾸기</button>${any ? '' : `<p class="hint">${/KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER|; wv\)/i.test(navigator.userAgent) || !store.ok ? '앱 안에서 연 창은 진행이 지워질 수 있어요. Safari나 Chrome에서 열어주세요.' : '하던 게임이 안 보이면, 처음 하던 브라우저에서 열어주세요.'}</p>`}</div></div>`;
+  $('#names').onclick = renameSeniors;
   if (any) $('#cont').onclick = proceed;
   $('#new').onclick = async () => { if (!any || await sheet(`<h2>처음부터 시작할까요?</h2><p>지금 저장된 진행은 지워져요.</p><button class="primary" data-v="y">새로 시작</button><button data-v="">취소</button>`)) setup(); };
 }
@@ -223,25 +223,6 @@ function setup() {
 }
 
 async function prologue() { await play(PROLOGUE); pushFeed(); hub(); window.scrollTo(0, 0); }
-
-// 저장을 파일로 옮긴다. 브라우저 기록을 지우거나 기기를 바꿀 때를 위한 것
-function exportSave() {
-  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
-  a.href = url; a.download = `jungso-${S.turn}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1e4);
-}
-function importSave() {
-  const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
-  f.onchange = async () => {
-    try {
-      const s = JSON.parse(await f.files[0].text());
-      if (s.v !== newState('', 'master').v || !(s.turn >= 1) || !Array.isArray(s.members) || !s.members.every(m => cand(m.id))) throw 0;
-      if ((store.get(SAVE) || store.get(NOW)) && !await sheet(`<h2>이 파일로 바꿀까요?</h2><p>지금 이 브라우저에 있는 진행은 지워져요.</p><button class="primary" data-v="y">불러오기</button><button data-v="">취소</button>`)) return;
-      for (const t of [s, s.g]) if (t) for (const k of ['me', 'group', 'fandom']) if (k in t) t[k] = clean(String(t[k] || ''));
-      S = upgrade(s); pushFeed(); hub(); window.scrollTo(0, 0);
-    } catch { note('불러오지 못했어요', '이 게임에서 저장한 파일이 맞는지 확인해주세요.'); }
-  };
-  f.click();
-}
 
 function pushFeed() {
   const k = !debuted() ? 'pre' : S.fans < 1500 ? 'small' : S.turn <= 32 ? 'mid' : 'big';
@@ -278,7 +259,7 @@ function hub() {
     : `<section><div class="head"><h2>내가 할 일</h2></div>${acts(1, ACTIONS, S.members, S.action, S.target)}</section>`}
   <section><div class="head"><h2>회사 상황</h2></div><div class="kv num"><span>팀워크</span><b>${num(S.team)}</b>${two ? `<span>여자 팀 팀워크</span><b>${num(S.g.team)}</b><span>스튜디오 모아 협업 신뢰</span><b>${num(S.collab)}</b>` : ''}<span>대표님 신뢰</span><b>${num(S.boss)}</b><span>과장님 신뢰</span><b>${num(S.chief)}</b><span>지금 유행</span><b>${S.knowTrend ? CONCEPTS[S.trend].t : '모름 (눈팅 필요)'}</b></div>${teams().map(songs).join('')}</section>
   <section><div class="head"><h2>비밀 덕계 타임라인</h2></div><div class="feed">${S.feed.map(t => `<p>${fmt(t, { x: S.feedWho })}</p>`).join('')}</div></section>
-  ${store.ok ? '' : '<p class="down" role="alert">이 브라우저에서 자동 저장이 막혀 있어요. 시크릿 창이 아닌지 확인해주세요.</p>'}<p class="saved">진행은 자동으로 저장돼요. 껐다 켜도 보던 곳에서 이어져요.</p><button class="plain" id="names">선배 팀 이름 바꾸기</button><button class="plain" id="quit">타이틀로 나가기</button><button class="plain" id="export">다른 기기로 옮기기 (저장 파일)</button></div></div>
+  ${store.ok ? '' : '<p class="down" role="alert">이 브라우저에서 자동 저장이 막혀 있어요. 시크릿 창이 아닌지 확인해주세요.</p>'}<p class="saved">진행은 자동으로 저장돼요. 껐다 켜도 보던 곳에서 이어져요.</p><button class="plain" id="names">선배 팀 이름 바꾸기</button><button class="plain" id="quit">타이틀로 나가기</button></div></div>
   <div class="go"><button class="primary" id="run">2주 진행하기</button></div>`;
   cost();
   const press = (b, sel, root) => root.querySelectorAll(sel).forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -297,7 +278,7 @@ function hub() {
     if (all || p || a || t) store.set(SAVE, S);
   };
   $('#quit').onclick = () => { store.set(SAVE, S); store.set(HOME, 1); titleScreen(); };
-  $('#export').onclick = exportSave; $('#names').onclick = renameSeniors;
+  $('#names').onclick = renameSeniors;
   $('#run').onclick = () => { startRun('turn'); nextTurn(); };
 }
 

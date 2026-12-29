@@ -9,6 +9,7 @@ input { font-size: 16px; }   /* 16px보다 작으면 아이폰이 글자를 칠 
 button { cursor: pointer; border: 2px solid var(--ink); background: var(--paper); padding: 10px 14px; min-height: 44px; text-align: left; }
 button:hover:not(:disabled) { background: var(--pink); }
 button:disabled { opacity: .45; cursor: default; }
+.title .primary:disabled { opacity: 1; background: #3b3a6b; color: #d9d8f2; box-shadow: none; }
 :focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 .primary { background: var(--blue); color: #fff; font-weight: 700; text-align: center; box-shadow: 4px 4px 0 var(--ink); }
 .primary:hover:not(:disabled) { background: #1f36cc; }
@@ -135,6 +136,6 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .vn[data-bg=theater] { background-color: #6b2f45; } .vn[data-bg=theater]::before { background: #a9794f; }
 .vn[data-bg=hospital] { background-color: #e4eef0; } .vn[data-bg=hospital]::before { background: #b7cdd2; }
 
-.title .hint { font-size: 13px; text-align: center; margin: 0; opacity: .85; }
+.title .stack .hint { color: #fff; font-size: 13px; text-align: center; margin: 0; opacity: .85; }
 
 .names { display: grid; gap: 12px; } .names label { display: grid; gap: 4px; margin: 0; font-weight: 400; } .names span { font-size: 14px; }
