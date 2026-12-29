@@ -85,6 +85,7 @@ async function play(steps, ctx = {}, bg = 'office') {
     if (Array.isArray(s)) { if (s[0] !== 'me') preload(idOf(s[0]), s[2]); }
     else if (s.bg) preloadBg(s.bg);
     else if (s.c) s.c.forEach(c => warm(c[2] || []));
+    else if (s.love) warm(branch(s));
   });
   const show = async (who, text, mood, fx = []) => {
     open();
@@ -100,6 +101,7 @@ async function play(steps, ctx = {}, bg = 'office') {
       else if (Array.isArray(s)) await show(s[0], s[1], s[2]);
       else if (s.bg) { bg = s.bg; open(); setBg(vn, bg); }
       else if (s.fx) { const fx = applyFx(s.fx, ctx); skipping = false; await show('', '…무언가 달라졌다.', '', fx); }
+      else if (s.love) await run(branch(s));
       else if (s.audition) startGirls();
       else if (s.nameGroup === 2) {
         S.g.group = await askText('여자 팀 이름을 지어주세요', '간판에 걸릴 이름이에요.', 12, '예: 첫줄');
@@ -145,7 +147,7 @@ async function evaluation(show, T) {
 function titleScreen() {
   const save = store.get(SAVE), now = store.get(NOW), any = save || now;
   S = null; layer.innerHTML = '';
-  app.innerHTML = `<div class="title"><div class="line">${['siheon', 'hyeonjun', 'jaeo', 'hwayoung'].map(i => `<span>${sprite(i)}</span>`).join('')}</div>
+  app.innerHTML = `<div class="title"><div class="line">${['siheon', 'hyeonjun', 'jaeo', 'hwayoung'].map(i => `<span>${mini(i)}</span>`).join('')}</div>
     <div><h1>중소의 기적</h1><p>양말 회사에 입사했는데, 한 달 만에 아이돌을 키우게 됐다.</p></div>
     <div class="stack">${any ? `<button class="primary" id="cont">이어하기 (${now && now.kind !== 'turn' ? '첫 출근' : `${save.group || '연습생'}, ${dateLabel(save.turn)}`})</button>` : ''}<button class="${any ? '' : 'primary'}" id="new">처음부터 시작</button><button class="plain" id="load">저장 파일 불러오기</button></div></div>`;
   $('#load').onclick = importSave;
@@ -211,7 +213,7 @@ function hub() {
   const acts = (n, set, list, cur, target) => `<div class="acts" data-slot="${n}">${Object.entries(set).map(([k, a]) => `<button data-a="${k}" aria-pressed="${cur === k}"><b>${a.t}</b><small>${a.d}</small></button>${k === 'talk' ? `<div class="targets" ${cur === 'talk' ? '' : 'hidden'}><span style="flex-basis:100%">누구와 이야기할까요?</span>${list.map(m => `<button data-t="${m.id}" aria-pressed="${target === m.id}">${nick(m.id)}</button>`).join('')}</div>` : ''}`).join('')}</div>`;
   const card = m => {
     const c = cand(m.id);
-    return `<article class="card"><div class="photo">${sprite(m.id, m.mental < 30 || m.cond < 25 ? 'sad' : '')}</div><div class="info"><header><b>${fullName(m.id)}</b><small>${c.born}년생, ${c.tag}</small></header>
+    return `<article class="card"><div class="photo">${mini(m.id, m.mental < 30 || m.cond < 25 ? 'sad' : '')}</div><div class="info"><header><b>${fullName(m.id)}</b><small>${c.born}년생, ${c.tag}</small></header>
       <div class="stats">${Object.keys(STATS).map(k => statBar(STATS[k], m[k])).join('')}${statBar('컨디션', m.cond, 'c' + (m.cond < 30 ? ' low' : ''))}${statBar('멘탈', m.mental, 'c' + (m.mental < 30 ? ' low' : ''))}${statBar('신뢰', m.trust, 'c')}</div></div>
       ${managed ? '' : `<div class="plans" data-m="${m.id}">${m.rest ? `<p>회복 중이에요. 이번엔 쉬어야 해요.</p>` : plans.map(([k, p]) => `<button data-p="${k}" title="${p.t}" aria-pressed="${m.plan === k}">${p.s}</button>`).join('')}</div>`}</article>`;
   };
@@ -252,7 +254,7 @@ function hub() {
 async function nextTurn() {
   $('#run').disabled = true;
   const r = runWeek();
-  await sheet(`<h2>${dateLabel(S.turn)} 결과</h2><div class="rows">${r.rows.map(x => `<div class="row">${sprite(x.id, x.great ? 'happy' : '')}<span><b>${nick(x.id)}</b><br>${x.plan}</span><span class="num up">${x.great ? '대성공! ' : ''}${x.gain}</span></div>`).join('')}</div>
+  await sheet(`<h2>${dateLabel(S.turn)} 결과</h2><div class="rows">${r.rows.map(x => `<div class="row">${mini(x.id, x.great ? 'happy' : '')}<span><b>${nick(x.id)}</b><br>${x.plan}</span><span class="num up">${x.great ? '대성공! ' : ''}${x.gain}</span></div>`).join('')}</div>
     ${r.mine.map(t => `<p><b>나</b> ${t}</p>`).join('')}${r.notes.map(n => `<p class="down">${n}</p>`).join('')}
     <div class="kv num"><span>자금</span><span>${signed(r.d.money)}만원</span>${r.d.fans ? `<span>팬</span><span>${signed(r.d.fans)}</span>` : ''}${r.d.gfans ? `<span>여자 팀 팬</span><span>${signed(r.d.gfans)}</span>` : ''}</div><button class="primary" data-v="1">다음</button>`);
   // 정해진 때가 되면 사건, 신뢰가 쌓이면 멤버 이야기, 아니면 가끔 랜덤 이벤트
@@ -334,7 +336,7 @@ function summary(title, desc) {
   app.onclick = null;
   const after = m => m.trust >= 70 ? '이제 별일 없어도 전화한다.' : m.trust >= 40 ? '가끔 새벽에 연락이 온다. 용건은 없다.' : '아직 조금 어색하다. 더 많이 이야기해야지.';
   app.innerHTML = `<div class="form"><div><h1>${title}</h1><p>${desc}</p></div><div class="kv num"><span>${S.group || '데뷔 전'} 팬</span><b>${num(S.fans)}명</b>${S.g ? `<span>${S.g.group || '여자 팀'} 팬</span><b>${num(S.g.fans)}명</b>` : ''}<span>인지도</span><b>${num(S.fame)}</b><span>남은 돈</span><b>${won(Math.max(0, S.money))}</b></div>
-    <div class="rows">${everyone().map(m => `<div class="row two-col">${sprite(m.id, 'happy')}<span><b>${fullName(m.id)}</b><br>${after(m)}</span></div>`).join('')}</div><button class="primary" id="again">타이틀로</button></div>`;
+    <div class="rows">${everyone().map(m => `<div class="row two-col">${mini(m.id, 'happy')}<span><b>${fullName(m.id)}</b><br>${after(m)}</span></div>`).join('')}</div><button class="primary" id="again">타이틀로</button></div>`;
   window.scrollTo(0, 0); $('#again').onclick = titleScreen;
 }
 const finalScreen = () => { const [t, d] = finale(); summary(t, `${d} 〈중소의 기적〉 완결. 끝까지 함께해줘서 고마워요.`); };

@@ -124,3 +124,5 @@
 - `node tests/resume.js [턴] [횟수]` 대사 중간에 새로고침해도 이어지는지 확인
 
 글꼴은 [Galmuri](https://github.com/quiple/galmuri) (SIL OFL 1.1).
+
+SD 그림은 `assets/sd/<id>.png`(96×146, 멤버 17명)이고 멤버 카드, 결과, 타이틀, 엔딩에 쓰인다. `tools/pixel_sd.py`로 찍는다.

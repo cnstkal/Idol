@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const src = ['data', 'story', 'story2', 'story3', 'story_more', 'story4', 'story5', 'story6', 'story7', 'story8', 'story_side', 'engine'].map(f => fs.readFileSync(path.join(__dirname, '../js', f + '.js'), 'utf8')).join('\n');
 const bot = `
-const fxs = (list, ctx) => list.forEach(x => { if (typeof x === 'string' || Array.isArray(x)) return; if (x.audition) startGirls(); if (x.join) join(x.join); if (x.leave) leave(x.leave); if (x.fx) applyFx(x.fx, ctx); if (x.c) { const c = pick(x.c); applyFx(c[1], ctx); fxs(c[2] || [], ctx); } });
+const fxs = (list, ctx) => list.forEach(x => { if (typeof x === 'string' || Array.isArray(x)) return; if (x.love) fxs(branch(x), ctx); if (x.audition) startGirls(); if (x.join) join(x.join); if (x.leave) leave(x.leave); if (x.fx) applyFx(x.fx, ctx); if (x.c) { const c = pick(x.c); applyFx(c[1], ctx); fxs(c[2] || [], ctx); } });
 function bot(kind) {
   S = newState('나', pick(Object.keys(PERKS))); fxs(PROLOGUE, {});
   const smart = kind === 'smart', broke = () => { if (S.money >= 0) return false; if (S.loans >= 2) return true; S.loans++; S.money = Math.max(100, S.money + 1200); };

@@ -1,6 +1,7 @@
 /* 그림 자리. assets 폴더에 정해진 이름의 PNG를 넣으면 자동으로 쓰이고, 없으면 비워둔다.
    assets/characters/<id>.png         예: siheon.png
    assets/characters/<id>_<표정>.png   표정: happy sad angry surprise (선택)
+   assets/sd/<id>.png                 작게 나오는 SD 그림 (멤버만)
    assets/bg/<이름>.png               배경(세로 그림). 목록은 README */
 const ART = { missing: new Set(), ready: new Map() };
 const NPC = new Set(['boss', 'chief', 'designer', 'senior', 'fanmanager', 'manager', 'fanmanager2', 'boyfriend', 'jinha', 'taeyul', 'seon', 'igang', 'jidam', 'ryuwon', 'dojun', 'producer', 'ceo2']);
@@ -15,6 +16,12 @@ function sprite(id, mood) {
   const files = spriteFiles(id, mood);
   if (!files.length) return '';
   return `<span class="sprite has"><img src="${files[0]}" data-next="${files[1] || ''}" alt="" decoding="sync" onerror="artFail(this)"></span>`;
+}
+// 작게 나오는 곳에는 SD 그림을 쓴다. 없으면 큰 그림의 얼굴을 보여준다
+const sdFile = id => `assets/sd/${id}.png`;
+function mini(id, mood) {
+  if (!cand(id) || ART.missing.has(sdFile(id))) return sprite(id, mood);
+  return `<span class="sprite sd"><img src="${sdFile(id)}" alt="" decoding="sync" onerror="ART.missing.add('${sdFile(id)}');this.parentNode.outerHTML=sprite('${id}')"></span>`;
 }
 function artFail(el) {
   ART.missing.add(el.getAttribute('src'));

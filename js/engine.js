@@ -19,7 +19,7 @@ const role = k => (/^g[1-9]$/.test(k) && S.g ? (S.g.members[k[1] - 1] || {}).id 
 function newState(me, perk) {
   return { v: 2, me, perk, group: '', fandom: '', turn: 1, money: 4000, fans: 0, fame: 0, team: 20, boss: 40, chief: 40,
     members: [], releases: [], trend: pick(Object.keys(CONCEPTS)), knowTrend: false, insight: 0, loans: 0,
-    feed: [], seen: {}, action: 'talk', target: null, done: false, hp: 80, collab: 0, action2: 'talk', target2: null, auto: false, view: 'boys', sick: false, falls: 0, g: null };
+    feed: [], seen: {}, action: 'talk', target: null, done: false, hp: 80, collab: 0, action2: 'talk', target2: null, auto: false, view: 'boys', sick: false, falls: 0, near: 0, g: null };
 }
 // 예전 저장에 새로 생긴 값을 채운다
 const upgrade = s => {
@@ -77,8 +77,11 @@ function fmt(t, ctx = {}) {
   });
 }
 
+// 시헌이와 태율이의 갈래. 4부에서 다가가는 선택(near)을 두 번 이상 하면 사귀고, 아니면 형 동생으로 남는다
+const branch = s => (S.near >= 2 ? s.love : s.no);
+
 // ---- 효과 적용. 화면에 띄울 변화 목록을 돌려준다 ----
-const LABEL = { money: '자금', fans: '팬', fame: '인지도', team: '팀워크', boss: '대표님 신뢰', chief: '과장님 신뢰', insight: '여론 감각', gfans: '여자 팀 팬', gteam: '여자 팀 팀워크', collab: '협업 신뢰', hp: '내 체력',
+const LABEL = { money: '자금', fans: '팬', fame: '인지도', team: '팀워크', boss: '대표님 신뢰', chief: '과장님 신뢰', insight: '여론 감각', gfans: '여자 팀 팬', gteam: '여자 팀 팀워크', collab: '협업 신뢰', near: '시헌이와 태율이 사이', hp: '내 체력',
   cond: '컨디션', mental: '멘탈', trust: '신뢰', ...STATS };
 function applyFx(fx, ctx = {}) {
   const out = [];
@@ -96,7 +99,7 @@ function applyFx(fx, ctx = {}) {
       else if (k === 'gfans') S.g.fans = Math.max(0, Math.round(S.g.fans + v));
       else if (k === 'gteam') { if (!S.g) continue; S.g.team = clamp(S.g.team + v); }
       else if (k === 'fans') S.fans = Math.max(0, Math.round(S.fans + v));
-      else S[k] = clamp(S[k] + v, 0, k === 'insight' ? 4 : 100);
+      else S[k] = clamp(S[k] + v, 0, k === 'insight' || k === 'near' ? 4 : 100);
       out.push({ up: v > 0, t: `${LABEL[k]} ${sign(v)}${k === 'money' ? '만원' : ''}` });
     }
   }
