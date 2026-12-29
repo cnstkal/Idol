@@ -6,7 +6,7 @@ from collections import deque
 import numpy as np
 from PIL import Image
 
-SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4'}
+SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4', 'haeyul': '44ff92d2', 'grandma': 'aa41c365', 'granddaughter': '4cada7c9', 'boyfriend': 'e3080850'}
 # 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치
 SHEET = {
     'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
@@ -16,6 +16,7 @@ SHEET = {
 MOODS = ('happy', 'sad', 'angry', 'surprise')
 CELL, COLORS, CAP = 4, 40, 12
 INK = (28, 22, 44)
+GRAY = ('jaeo', 'grandma')                       # 머리색이 배경과 비슷해 안쪽을 비우면 안 되는 인물
 
 def grid(im, CELL):
     a = np.asarray(im.convert('RGB')).astype(int)
@@ -60,18 +61,18 @@ def redraw(name, im, cell=CELL):
     for p in parts(dist < 30):
         ys, xs = zip(*p)
         edge = min(xs) == 0 or max(xs) == w - 1 or min(ys) == 0
-        if edge or (name not in ('jaeo', 'jaemin') and len(p) > 3 and max(ys) < h * .55 and np.mean([dist[i] for i in p]) < 20): alpha[ys, xs] = False
+        if edge or (name not in GRAY + ('jaemin',) and len(p) > 3 and max(ys) < h * .55 and np.mean([dist[i] for i in p]) < 20): alpha[ys, xs] = False
     for p in parts(alpha & (dist < 46)):         # 머리카락 고리 안쪽에 갇힌 배경
         ys, xs = zip(*p); m = np.mean([dist[i] for i in p])
-        if max(ys) < h * .5 and (len(p) > 14 and m < 13 if name == 'jaeo' else len(p) > 8 and m < 27): alpha[ys, xs] = False
-    if name in SHEET:                            # 머리 둘레에 남은 배경빛 점 벗겨내기
+        if name != 'grandma' and max(ys) < h * .5 and (len(p) > 14 and m < 13 if name == 'jaeo' else len(p) > 8 and m < 27): alpha[ys, xs] = False
+    if True:                                     # 머리 둘레에 남은 배경빛 점 벗겨내기
         yy, xx = np.mgrid[:h, :w]; away = (np.abs(xx - w * .52) > w * .16) | (yy < h * .22)
         for p in parts(alpha & away & (yy < h * (.64 if name == 'chief' else .5)) & (dist < (40 if name == 'chief' else 24))):
             ys, xs = zip(*p)
-            if name != 'jaeo' and len(p) > 2: alpha[ys, xs] = False
+            if name not in GRAY and len(p) > 2: alpha[ys, xs] = False
         for _ in range(2):
             e = np.pad(alpha, 1, constant_values=True); near = ~(e[2:, 1:-1] & e[:-2, 1:-1] & e[1:-1, 2:] & e[1:-1, :-2])
-            alpha &= ~(near & (dist < (45 if name == 'jaeo' else 110)) & (yy < h * .62))
+            alpha &= ~(near & (dist < (45 if name in GRAY else 110)) & (yy < h * .62))
     if name == 'jaeo':                           # 은발은 배경색과 비슷해 정수리가 깎이므로 가장자리 사이를 채운다
         for y in range(int(h * .1)):
             x = np.nonzero(alpha[y])[0]; x = x[(x > w * .36) & (x < w * .70)]
@@ -82,7 +83,7 @@ def redraw(name, im, cell=CELL):
     out = np.zeros((h + CAP, w, 4), 'uint8'); out[CAP:, :, :3] = g; out[CAP:, :, 3] = alpha * 255
     xs = np.nonzero(alpha[0])[0]                 # 잘린 정수리 이어 그리기
     if len(xs) > 12:
-        runs = np.split(xs, np.nonzero(np.diff(xs) > (14 if name in SHEET else 6))[0] + 1); xs = max(runs, key=len); x0, x1 = xs.min(), xs.max()
+        runs = np.split(xs, np.nonzero(np.diff(xs) > 14)[0] + 1); xs = max(runs, key=len); x0, x1 = xs.min(), xs.max()
         cx, r = (x0 + x1) / 2, (x1 - x0) / 2 + .5; top = max(3, min(CAP - 2, int(r * .2)))
         area = g[:14, x0:x1 + 1][alpha[:14, x0:x1 + 1]]; lum = area.sum(1); tone = [area[lum.argsort()[int(len(lum) * t)]] for t in (.3, .55, .78)]
         for x in range(x0, x1 + 1):              # 가운데가 높은 완만한 곡선. 결은 가르마에서 바깥으로 흐르게
@@ -103,6 +104,7 @@ if __name__ == '__main__':
     for n, f in SRC.items():
         if len(sys.argv) > 3 and n not in sys.argv[3:]: continue
         im, out = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'), f'{sys.argv[2]}/{n}'
+        if n not in SHEET: save(redraw(n, im), out + '.png'); continue
         f, s, dx = SHEET[n]; sheet = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'); W, H = sheet.width // 2, sheet.height // 2
         k = 4 / s; x = max(0, min(im.width - W * k, -dx * k)); hh = min(im.height, H * k)     # 표정 그림과 머리 크기가 같아지게 잘라서 찍는다
         save(redraw(n, im.resize((W * 2, round(hh / k * 2)), Image.Resampling.LANCZOS, (x, 0, x + W * k, hh)), 4), out + '.png')
