@@ -59,7 +59,7 @@ async function play(steps, ctx = {}, bg = 'office') {
       else if (Array.isArray(s)) await show(s[0], s[1], s[2]);
       else if (s.bg) { bg = s.bg; open(); setBg(vn, bg); }
       else if (s.fx) { const fx = applyFx(s.fx, ctx); skipping = false; await show('', '…무언가 달라졌다.', '', fx); }
-      else if (s.audition) startGirls(await auditionSheet());
+      else if (s.audition) startGirls();
       else if (s.nameGroup === 2) {
         S.g.group = await askText('여자 팀 이름을 지어주세요', '간판에 걸릴 이름이에요.', 12, '예: 첫줄');
         S.g.fandom = await askText('팬덤 이름도 정해요', `${josa(S.g.group, '을를')} 사랑해줄 사람들의 이름이에요.`, 12, '예: 객석');
@@ -97,17 +97,6 @@ async function evaluation(show, T) {
   const ok = T.members.reduce((a, m) => a + total(m), 0) / T.members.length >= 42;
   await show('', ok ? '생각보다 훨씬 좋다. 대표님이 연습비를 더 꺼냈다.' : '갈 길이 멀다. 그래도 끝나고 다 같이 바닥을 닦았다.', '', applyFx(ok ? { money: 300, [T.girls ? 'gteam' : 'team']: 4 } : { [T.girls ? 'gteam' : 'team']: 6 }));
 }
-
-// 여덟 명 중 다섯 명 고르기
-const auditionSheet = () => sheet(`<h2>함께할 다섯 명을 골라주세요</h2><p>614명 중 마지막까지 남은 여덟 명이에요.</p>${GIRLS.map(c => `<button class="opt pick" data-id="${c.id}" aria-pressed="false"><span class="face">${sprite(c.id)}</span><span><b>${c.name}</b> ${c.born}년생, ${c.tag}<small>${c.intro}</small><small>${Object.keys(STATS).map(k => `<i>${STATS[k]} ${c.s[k]}</i>`).join(', ')}</small></span></button>`).join('')}<div class="sticky"><button class="primary" disabled>0/5</button></div>`, (p, done) => {
-  const sel = new Set(), go = $('.primary', p);
-  p.addEventListener('click', e => {
-    const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id;
-    if (sel.has(id)) sel.delete(id); else if (sel.size < 5) sel.add(id); else return;
-    b.setAttribute('aria-pressed', sel.has(id)); go.disabled = sel.size !== 5; go.textContent = sel.size === 5 ? '이 다섯 명으로 간다' : `${sel.size}/5`;
-  });
-  go.onclick = () => done([...sel]);
-});
 
 // ---- 타이틀과 시작 ----
 function titleScreen() {

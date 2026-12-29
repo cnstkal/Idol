@@ -7,7 +7,9 @@ import numpy as np
 from PIL import Image
 
 SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4', 'haeyul': '44ff92d2', 'grandma': 'aa41c365', 'granddaughter': '4cada7c9', 'boyfriend': 'e3080850',
-       'senior': 'fc47dcd6', 'jinha': '3d6b236d', 'taeyul': '27821677', 'dojun': '3c5e3633', 'jidam': 'e6ee933f', 'ryuwon': '42885a76', 'igang': '76f8103e', 'seon': '12ec70ac'}
+       'senior': 'fc47dcd6', 'jinha': '3d6b236d', 'taeyul': '27821677', 'dojun': '3c5e3633', 'jidam': 'e6ee933f', 'ryuwon': '42885a76', 'igang': '76f8103e', 'seon': '12ec70ac',
+       'ceo2': 'a7b3a2e2', 'mom_junseo': '1a382007', 'mom_siheon': '124c6b1e', 'stagedirector': '06e91932', 'doctor': 'c0c6077f', 'mc': '801192df', 'investor': '54456d41',
+       'executive': '6b95be5c', 'trainee': '05ca788c', 'drummer': '9e43ff67', 'neighbor': '6b09adc0', 'fan': 'b57aef10', 'drunk': 'd7778507'}
 # 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치 (넷째 값은 위쪽 여백을 덜어낼 픽셀)
 SHEET = {
     'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
@@ -66,7 +68,7 @@ def redraw(name, im, cell=CELL):
     face = lambda ys, xs: girl and h * .36 < np.mean(ys) < h * .56 and abs(np.mean(xs) - w * .52) < w * .12
     for p in parts(dist < 30):
         ys, xs = zip(*p)
-        if face(ys, xs) or (name in ('granddaughter', 'dojun') and min(ys) > h * .6): continue
+        if face(ys, xs) or (name in ('granddaughter', 'dojun', 'doctor') and min(ys) > h * .6): continue
         edge = min(xs) == 0 or max(xs) == w - 1 or min(ys) == 0
         if edge or (name not in GRAY + ('jaemin',) and len(p) > 3 and max(ys) < h * .55 and np.mean([dist[i] for i in p]) < 20): alpha[ys, xs] = False
     for p in parts(alpha & (dist < 46)):         # 머리카락 고리 안쪽에 갇힌 배경
@@ -91,6 +93,10 @@ def redraw(name, im, cell=CELL):
     for p in parts(~alpha):                      # 배경색과 비슷해 같이 지워진 눈 흰자 되살리기
         ys, xs = zip(*p)
         if len(p) < 60 and .395 < np.mean(xs) / w < .635 and .3 < np.mean(ys) / h < .43: alpha[ys, xs] = True
+    box = {'ceo2': (.3, .7, .4, .7), 'doctor': (.2, .8, .42, .8), 'investor': (.3, .7, .04, .4)}.get(name)
+    for p in parts(~alpha) if box else ():       # 흰 셔츠, 가운, 흰머리에 난 구멍 메우기
+        ys, xs = zip(*p)
+        if min(xs) > w * box[0] and max(xs) < w * box[1] and min(ys) > h * box[2] and max(ys) < h * box[3]: alpha[ys, xs] = True
     g = flat(g, alpha)
     out = np.zeros((h + CAP, w, 4), 'uint8'); out[CAP:, :, :3] = g; out[CAP:, :, 3] = alpha * 255
     xs = np.nonzero(alpha[0])[0]                 # 잘린 정수리 이어 그리기

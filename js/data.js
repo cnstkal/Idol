@@ -14,16 +14,17 @@ const CANDIDATES = [
   { id: 'haeyul', name: '정해율', born: '08', tag: '연습생', s: { vo: 40, da: 36, st: 34, vi: 52 }, g: { vo: 1, da: 1, st: 1, vi: 1 }, mental: 60, look: { hair: '#54382c', skin: '#ffe2d2' } },
 ];
 
-// 여자 팀 오디션 후보. 여덟 명 중 다섯 명을 뽑는다 (나이순)
+// 여자 팀 아홉 명. 순서대로 대본의 g1~g9다
 const GIRLS = [
-  { id: 'seoyul', name: '한서율', born: '08', tag: '현대무용 전공', intro: '발목을 다쳐 무용을 그만뒀다. 그만둔 뒤에도 매일 새벽에 몸을 푼다.', s: { vo: 22, da: 60, st: 28, vi: 46 }, g: { vo: 1, da: 1.15, st: 1, vi: 1 }, mental: 50, look: { hair: '#2a2622', skin: '#ffe6d6', top: '#d9598c' } },
-  { id: 'nari', name: '도나리', born: '09', tag: '성우 지망생', intro: '〈별똥별 스테이지〉 대사를 전부 외운다. 목소리가 다섯 개다.', s: { vo: 50, da: 18, st: 46, vi: 34 }, g: { vo: 1.1, da: .95, st: 1.1, vi: 1 }, mental: 66, look: { hair: '#c77b4a', skin: '#ffe0cc', top: '#d9598c' } },
-  { id: 'jian', name: '표지안', born: '09', tag: '핸드볼 선수 출신', intro: '체력 측정에서 기계가 먼저 지쳤다. 목소리도 크고 웃음도 크다.', s: { vo: 26, da: 46, st: 42, vi: 34 }, g: { vo: 1, da: 1.1, st: 1.05, vi: 1 }, mental: 78, look: { hair: '#1f2430', skin: '#eec3a4', top: '#d9598c' } },
-  { id: 'harin', name: '유하린', born: '10', tag: '오디션 열한 번 탈락', intro: '지원서가 제일 두꺼웠다. 떨어진 이유를 전부 적어서 고쳐 왔다.', s: { vo: 42, da: 42, st: 30, vi: 40 }, g: { vo: 1.05, da: 1.05, st: 1, vi: 1.05 }, mental: 46, look: { hair: '#5b3a2e', skin: '#ffe9dd', top: '#d9598c' } },
-  { id: 'mirae', name: '온미래', born: '10', tag: '분식집 딸', intro: '심사위원에게 떡볶이를 돌렸다. 노래보다 넉살로 먼저 합격권에 들었다.', s: { vo: 36, da: 22, st: 60, vi: 32 }, g: { vo: 1.1, da: 1, st: 1.1, vi: 1 }, mental: 74, look: { hair: '#8c3f3a', skin: '#ffdcc4', top: '#d9598c' } },
-  { id: 'hana', name: '모리 하나', born: '10', tag: '일본에서 온 성지순례자', intro: '애니의 실제 극장을 보러 다니다가, 같은 작품을 좋아하는 회사가 있다는 말에 한국까지 왔다.', s: { vo: 32, da: 34, st: 34, vi: 60 }, g: { vo: 1.05, da: 1, st: 1, vi: 1 }, mental: 58, look: { hair: '#e6c58f', skin: '#fff0e6', top: '#d9598c' } },
-  { id: 'dabin', name: '조다빈', born: '11', tag: '전교 1등', intro: '10년 계획표를 들고 왔다. 1년 차 칸에 "데뷔"라고 적혀 있다.', s: { vo: 40, da: 28, st: 24, vi: 44 }, g: { vo: 1.15, da: 1.1, st: 1, vi: 1 }, mental: 52, look: { hair: '#30304a', skin: '#ffe4d4', top: '#d9598c' } },
-  { id: 'yeonju', name: '채연주', born: '12', tag: '밴드부 베이스', intro: '제일 어리고 제일 말이 없는데, 베이스를 잡으면 다른 사람이 된다.', s: { vo: 34, da: 20, st: 44, vi: 46 }, g: { vo: 1.1, da: 1.05, st: 1.15, vi: 1.05 }, mental: 54, look: { hair: '#6a4a8c', skin: '#ffe9dd', top: '#d9598c' } },
+  { id: 'sera', name: '윤세라', born: '09', tag: '리더, 다른 회사 연습생 출신', intro: '아이돌이 너무 좋아서 아이돌이 되기로 했다. 새침해 보이는데 허당이다.', s: { vo: 48, da: 48, st: 40, vi: 72 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 62, look: { hair: '#1f1a24', skin: '#ffe9dd', top: '#d9598c' } },
+  { id: 'seoa', name: '강서아', born: '09', tag: '부잣집 딸', intro: '더 큰 회사도 갈 수 있었는데 굳이 여기로 왔다. 이유는 말 안 한다.', s: { vo: 50, da: 36, st: 34, vi: 60 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 66, look: { hair: '#6b4632', skin: '#ffe6d6', top: '#d9598c' } },
+  { id: 'naru', name: '유나루', born: '09', tag: '바다에서 온 전직 키즈돌', intro: '열두 살에 데뷔해서 열세 살에 끝났다. 바다로 돌아갔다가 다시 올라왔다.', s: { vo: 42, da: 50, st: 52, vi: 46 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 60, look: { hair: '#3a2c28', skin: '#eec3a4', top: '#d9598c' } },
+  { id: 'daon', name: '최다온', born: '10', tag: '연습량 1등', intro: '제일 잘하지는 않는다. 제일 많이 한다. 어릴 때부터 꿈이 하나였다.', s: { vo: 28, da: 30, st: 48, vi: 44 }, g: { vo: 1.05, da: 1.15, st: 1.05, vi: 1 }, mental: 72, look: { hair: '#c77b4a', skin: '#ffe0cc', top: '#d9598c' } },
+  { id: 'eunsu', name: '백은수', born: '10', tag: '피아노 전공', intro: '서울에서 피아노만 치다가 이사 간 동네에서 다온이를 만났다.', s: { vo: 56, da: 22, st: 28, vi: 50 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 54, look: { hair: '#26222e', skin: '#ffece2', top: '#d9598c' } },
+  { id: 'doi', name: '남도이', born: '10', tag: '다온이의 소꿉친구', intro: '사람을 좋아하고, 사람들도 도이를 좋아한다. 언니들이 특히.', s: { vo: 34, da: 52, st: 54, vi: 50 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 76, look: { hair: '#4a3a34', skin: '#f6d8c0', top: '#d9598c' } },
+  { id: 'jeongeum', name: '구정음', born: '11', tag: '산골에서 온 순박한 얼굴', intro: '부모님은 훈장님 같은 분들이다. 친척이 이 얼굴로 아이돌 안 하면 죄라고 했다.', s: { vo: 40, da: 24, st: 26, vi: 76 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 58, look: { hair: '#1c1a20', skin: '#ffe4d4', top: '#d9598c' } },
+  { id: 'bomi', name: '하보미', born: '11', tag: '낯가림, 무대 체질', intro: '눈도 못 마주치는데 음악이 나오면 다른 사람이 된다.', s: { vo: 40, da: 44, st: 50, vi: 52 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 46, look: { hair: '#b07a52', skin: '#ffe9dd', top: '#d9598c' } },
+  { id: 'roa', name: '주로아', born: '11', tag: '팬들의 친구', intro: '혼자만 다른 잡지에서 나온 사람 같다. 팬이랑 제일 빨리 친구가 된다.', s: { vo: 38, da: 42, st: 60, vi: 62 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 64, look: { hair: '#c9c0d8', skin: '#fff0e6', top: '#d9598c' } },
 ];
 
 // 선배 그룹은 모두 가상의 인물이다. 이름을 바꾸려면 여기만 고치면 된다

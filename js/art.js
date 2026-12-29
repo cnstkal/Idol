@@ -4,7 +4,8 @@
    assets/bg/<이름>.png               배경. 목록은 README */
 const ART = { missing: new Set() };
 const NPC = { boss: { hair: '#4a4a52', skin: '#edc4a4', top: '#6b5a48' }, chief: { hair: '#332a30', skin: '#ffe2d2', top: '#3d6b5f' }, designer: { hair: '#5a3f2e', skin: '#f3d0b4', top: '#d9a13b' }, senior: { hair: '#c9ccd8', skin: '#ffe9dd', top: '#1c1d3a' }, fanmanager: { hair: '#7a4a5a', skin: '#ffe4d4', top: '#8a8fa8' }, manager: { hair: '#26262e', skin: '#e2b48f', top: '#2f3b45' }, fanmanager2: { hair: '#6b4438', skin: '#ffe4d4', top: '#b8a08c' }, boyfriend: { hair: '#1a1a22', skin: '#f4e6e0', top: '#26262e' }, jinha: { hair: '#8e2f3c', skin: '#f6dcc8', top: '#26262e' }, taeyul: { hair: '#3a2c28', skin: '#ffe2cf', top: '#26262e' }, seon: { hair: '#2b2a33', skin: '#f6dcc8', top: '#26262e' }, igang: { hair: '#6a4a34', skin: '#ecc7a6', top: '#26262e' }, jidam: { hair: '#35506e', skin: '#ffe9dd', top: '#26262e' }, ryuwon: { hair: '#c79a5e', skin: '#ffe2cf', top: '#26262e' }, dojun: { hair: '#4a3040', skin: '#ffe4d4', top: '#26262e' }, producer: { hair: '#4c3b5e', skin: '#ffe4d4', top: '#c4a24a' }, ceo2: { hair: '#5c5c66', skin: '#e8c3a5', top: '#2c3e6b' }, '할머니': { hair: '#d5d5da', skin: '#e8bf9f', top: '#b5527a' }, '손녀': { hair: '#2e2630', skin: '#f6d8c8', top: '#a9a6b4' } };
-const FILE = { '할머니': 'grandma', '손녀': 'granddaughter' };
+const FILE = { '할머니': 'grandma', '손녀': 'granddaughter', '시헌 어머니': 'mom_siheon', '준서 어머니': 'mom_junseo', '무대감독': 'stagedirector', '의사': 'doctor', 'MC': 'mc', '투자자': 'investor', '본부장': 'executive', '연습생': 'trainee', '드러머': 'drummer', '아저씨': 'neighbor', '팬': 'fan', '취객': 'drunk' };
+for (const k in FILE) NPC[k] = NPC[k] || { hair: '#332a30', skin: '#f3d0b4', top: '#8a8fa8' };
 
 function placeholder(look, mood) {
   const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;

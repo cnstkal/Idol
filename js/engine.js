@@ -6,15 +6,15 @@ const num = n => Math.round(n).toLocaleString();
 const clamp = (n, a = 0, b = 100) => Math.max(a, Math.min(b, n));
 const cand = id => CANDIDATES.find(c => c.id === id) || GIRLS.find(c => c.id === id);
 const fullName = id => cand(id).name;
-const nick = id => { if (id === 'hana') return '하나'; const n = fullName(id); return n.length === 3 ? n.slice(1) : n; };
+const nick = id => { const n = fullName(id); return n.length === 3 ? n.slice(1) : n; };
 // 남자 팀의 수치는 S에, 여자 팀의 수치는 같은 이름으로 S.g에 있다. 돈, 인지도, 유행은 회사 공통
 const teams = () => (S.g ? [S, S.g] : [S]);
 const everyone = () => teams().flatMap(t => t.members);
 const mem = id => everyone().find(m => m.id === id);
 const avg = (k, T = S) => T.members.reduce((a, m) => a + m[k], 0) / T.members.length;
 const debuted = (T = S) => T.releases.length > 0;
-// g1~g5: 여자 팀을 나이순으로 부르는 이름
-const role = k => (/^g[1-5]$/.test(k) && S.g ? (S.g.members[k[1] - 1] || {}).id : undefined);
+// g1~g9: 여자 팀을 GIRLS 순서대로 부르는 이름
+const role = k => (/^g[1-9]$/.test(k) && S.g ? (S.g.members[k[1] - 1] || {}).id : undefined);
 
 function newState(me, perk) {
   return { v: 2, me, perk, group: '', fandom: '', turn: 1, money: 4000, fans: 0, fame: 0, team: 20, boss: 40, chief: 40,
@@ -22,11 +22,15 @@ function newState(me, perk) {
     feed: [], seen: {}, action: 'talk', target: null, done: false, hp: 80, collab: 0, action2: 'talk', target2: null, auto: false, view: 'boys', sick: false, falls: 0, g: null };
 }
 // 예전 저장에 새로 생긴 값을 채운다
-const upgrade = s => ({ ...newState(s.me, s.perk), ...s });
-function startGirls(ids) {
-  const order = GIRLS.filter(c => ids.includes(c.id));
-  S.g = { girls: true, group: '', fandom: '', fans: 0, team: 20, releases: [], members: order.map(c => ({ id: c.id, ...Object.fromEntries(Object.entries(c.s).map(([k, v]) => [k, clamp(v + 6)])), cond: 85, mental: c.mental, trust: 20, rest: 0, story: 0, plan: 'dance' })) };
-  S.target2 = order[0].id; S.auto = true; S.view = 'girls';
+const upgrade = s => {
+  const n = { ...newState(s.me, s.perk), ...s };
+  if (n.g && n.g.members.some(m => !cand(m.id))) { n.g.members = GIRLS.map(girl); n.target2 = GIRLS[0].id; }   // 여자 팀이 다섯 명이던 때의 저장
+  return n;
+};
+const girl = c => ({ id: c.id, ...Object.fromEntries(Object.entries(c.s).map(([k, v]) => [k, clamp(v + 6)])), cond: 85, mental: c.mental, trust: 20, rest: 0, story: 0, plan: 'dance' });
+function startGirls() {
+  S.g = { girls: true, group: '', fandom: '', fans: 0, team: 20, releases: [], members: GIRLS.map(girl) };
+  S.target2 = GIRLS[0].id; S.auto = true; S.view = 'girls';
 }
 function join(id) {
   if (mem(id)) return;
