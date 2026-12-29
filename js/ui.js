@@ -196,9 +196,11 @@ async function nextTurn() {
   await sheet(`<h2>${dateLabel(S.turn)} 결과</h2><div class="rows">${r.rows.map(x => `<div class="row">${sprite(x.id, x.great ? 'happy' : '')}<span><b>${nick(x.id)}</b><br>${x.plan}</span><span class="num up">${x.great ? '대성공! ' : ''}${x.gain}</span></div>`).join('')}</div>
     ${r.mine.map(t => `<p><b>나</b> ${t}</p>`).join('')}${r.notes.map(n => `<p class="down">${n}</p>`).join('')}
     <div class="kv num"><span>자금</span><span>${signed(r.d.money)}만원</span>${r.d.fans ? `<span>팬</span><span>${signed(r.d.fans)}</span>` : ''}${r.d.gfans ? `<span>여자 팀 팬</span><span>${signed(r.d.gfans)}</span>` : ''}</div><button class="primary" data-v="1">다음</button>`);
-  // 신뢰가 쌓이면 멤버 이야기, 아니면 가끔 랜덤 이벤트
-  const open = everyone().find(m => { const ep = (PERSONAL[m.id] || [])[m.story]; return ep && m.trust >= ep.at && !m.rest; });
-  if (open) {
+  // 정해진 때가 되면 사건, 신뢰가 쌓이면 멤버 이야기, 아니면 가끔 랜덤 이벤트
+  const side = nextSide();
+  const open = !side && everyone().find(m => { const ep = (PERSONAL[m.id] || [])[m.story]; return ep && m.trust >= ep.at && !m.rest; });
+  if (side) await play(side.s);
+  else if (open) {
     const ep = PERSONAL[open.id][open.story++];
     await play([...ep.s, ...(open.story === 1 ? [`{${open.id}:이가} 한 단계 성장했다. 앞으로 레슨 효율이 15% 오른다.`] : [])]);
   } else if (S.turn > 2 && Math.random() < (MAIN[S.turn + 1] ? .3 : 1)) {

@@ -182,6 +182,14 @@ function runWeek() {
   return { rows, notes, mine, d: { money: S.money - before.money, fans: S.fans - before.fans, gfans: (S.g ? S.g.fans : 0) - before.gfans } };
 }
 
+// 이번 턴에 터질 자잘한 사건(js/story_side.js). 한 번에 하나씩, 사이에 최소 3턴
+function nextSide() {
+  if (!debuted() || S.turn - (S.seen.side || 0) < 3) return;
+  const e = SIDE.find(e => !S.seen[e.id] && S.turn >= e.min && S.turn < e.min + 16);   // 한참 지난 사건은 그때 숫자와 안 맞아 건너뛴다
+  if (e) { S.seen[e.id] = 1; S.seen.side = S.turn; }
+  return e;
+}
+
 // ---- 활동(데뷔/컴백) ----
 const SELF = ['', '제목없음_진짜최종', '', '열 명', '왼쪽부터 세 번째', '정수기 소리', '우리가 안 친한 이유', '여덟 개의 방'];
 function demoList(T = S) {

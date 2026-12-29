@@ -104,7 +104,7 @@
 ## 파일
 
 - `js/story.js` 1부 대본과 멤버 이야기, `js/story2.js` 2부, `js/story3.js` 3부 대본
-- `js/story_more.js` 2부와 3부에 더한 장면, `js/story4.js` 4부, `js/story5.js` 5부, `js/story6.js` 6부와 여자 팀 멤버 이야기, `js/story7.js` 7부, `js/story8.js` 8부와 유리의 짝사랑
+- `js/story_more.js` 2부와 3부에 더한 장면, `js/story4.js` 4부, `js/story5.js` 5부, `js/story6.js` 6부와 여자 팀 멤버 이야기, `js/story7.js` 7부, `js/story8.js` 8부와 유리의 짝사랑, `js/story_side.js` 연애설·말실수·비밀 계정·루머 같은 사건 열두 개
 - `js/data.js` 멤버, 곡, 스케줄 수치
 - `js/engine.js` 성장·활동 계산
 - `js/art.js` 그림 자리, `js/ui.js` 화면
