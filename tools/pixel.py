@@ -19,7 +19,10 @@ SHEET = {
     'haeyul': ('b59018a5', 2.46, -81.2, 16), 'grandma': ('628d9ad1', 2.31, -44.5, 32), 'granddaughter': ('9e0b958c', 2.48, -92.0, 32), 'boyfriend': ('4bc6ff37', 2.33, -46.0, 22),
     'igang': ('c78e2ed9', 2.12, -14.8), 'ryuwon': ('c388f9d3', 2.31, -57.8, 4), 'jidam': ('6c271209', 2.24, -40.3, 4), 'dojun': ('b29d71c2', 2.29, -61.8, 6),
     'taeyul': ('d4aec382', 2.25, -42.8, 4), 'jinha': ('e9c1f3c0', 2.29, -36.6), 'senior': ('2d645f94', 2.22, -31.1), 'seon': ('bd53df38', 2.28, -41.0),
+    'yugyeong': ('e78bb07b', 2.33, -55.9, 8), 'yuri': ('6909dcb1', 2.265, -34.0, 28), 'iro': ('fe5f7aff', 2.24, -36.0), 'haemin': ('714060e0', 2.28, -47.9, 6), 'bonnie': ('4af3065d', 2.36, -55.0, 28),
+    'seohan': ('b51c5dc7', 2.27, -45.4, 4), 'chaeyeong': ('d1d5b2c4', 2.29, -48.1), 'dain': ('fb7e12c5', 2.39, -54.2, 20), 'jiyu': ('b0f1b74a', 2.29, -47.0, 6),
 }
+ROWS = {'yuri': 592, 'iro': 591, 'bonnie': 592, 'dain': 591}   # 칸 아래에 배경 띠가 남은 시트: 그림이 끝나는 높이. 아랫줄은 1190에서 끝난다
 MOODS = ('happy', 'sad', 'angry', 'surprise')
 CELL, COLORS, CAP = 4, 40, 12
 INK = (28, 22, 44)
@@ -87,13 +90,14 @@ def redraw(name, im, cell=CELL):
         for _ in range(2):
             e = np.pad(alpha, 1, constant_values=True); near = ~(e[2:, 1:-1] & e[:-2, 1:-1] & e[1:-1, 2:] & e[1:-1, :-2])
             alpha &= ~(near & (dist < (45 if name in GRAY else 110)) & (yy < h * .62))
+    low = .8 if name in ('yuri', 'yugyeong', 'iro', 'jiyu') else .72
     if name in LONG:
         for p in parts(alpha & (dist < 34)):
             ys, xs = zip(*p); m = np.mean([dist[i] for i in p]); x, y = np.mean(xs) / w, np.mean(ys) / h
-            if len(p) > 2 and m < 22 and ((.35 < y < .72 and not (.46 < x < .56 if name == 'iro' else .42 < x < .62) and not (y > .66 and .3 < x < .7)) or x < .13): alpha[ys, xs] = False
+            if len(p) > 2 and m < 22 and ((.35 < y < low and not (.46 < x < .56 if name == 'iro' else .42 < x < .62) and not (name != 'iro' and y > .66 and .35 < x < .7)) or (name == 'jiyu' and x < .13)): alpha[ys, xs] = False
         for _ in range(2):
             e = np.pad(alpha, 1, constant_values=True); near = ~(e[2:, 1:-1] & e[:-2, 1:-1] & e[1:-1, 2:] & e[1:-1, :-2])
-            alpha &= ~(near & (dist < 60) & (yy < h * .72) & (np.abs(xx - w * .52) > w * np.where(yy > h * .66, .2, .07 if name == 'iro' else .12)))
+            alpha &= ~(near & (dist < 60) & (yy < h * low) & (np.abs(xx - w * .52) > w * np.where((yy > h * .66) & (name != 'iro'), .2, .07 if name == 'iro' else .12)))
     if name == 'jaeo':                           # 은발은 배경색과 비슷해 정수리가 깎이므로 가장자리 사이를 채운다
         for y in range(int(h * .1)):
             x = np.nonzero(alpha[y])[0]; x = x[(x > w * .36) & (x < w * .70)]
@@ -103,6 +107,8 @@ def redraw(name, im, cell=CELL):
     for p in parts(~alpha):                      # 배경색과 비슷해 같이 지워진 눈 흰자 되살리기
         ys, xs = zip(*p)
         if len(p) < 60 and .395 < np.mean(xs) / w < .635 and .3 < np.mean(ys) / h < .43: alpha[ys, xs] = True
+        x, y = np.mean(xs) / w, np.mean(ys) / h  # 여자 팀은 눈이 조금 더 낮고, 진주나 은 귀걸이도 배경색과 비슷하다
+        if name in LONG and ((len(p) < 60 and .395 < x < .66 and .3 < y < .47) or (name not in ('iro', 'bonnie') and len(p) < 22 and .355 < x < .69 and .42 < y < .52)): alpha[ys, xs] = True
     box = {'ceo2': (.3, .7, .4, .7), 'doctor': (.2, .8, .42, .8), 'investor': (.3, .7, .04, .4), 'haemin': (.36, .43, .42, .5), 'seohan': (.36, .43, .42, .5)}.get(name)
     for p in parts(~alpha) if box else ():       # 흰 셔츠, 가운, 흰머리, 은 귀걸이에 난 구멍 메우기
         ys, xs = zip(*p)
@@ -133,9 +139,9 @@ if __name__ == '__main__':
         if len(sys.argv) > 3 and n not in sys.argv[3:]: continue
         im, out = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'), f'{sys.argv[2]}/{n}'
         if n not in SHEET: save(redraw(n, im), out + '.png'); continue
-        f, s, dx, *top = SHEET[n]; top = top[0] if top else 0; sheet = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'); W, H = sheet.width // 2, sheet.height // 2
+        f, s, dx, *top = SHEET[n]; top = top[0] if top else 0; sheet = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'); W, H = sheet.width // 2, ROWS.get(n, sheet.height // 2)
         k = 4 / s; x = max(0, min(im.width - W * k, -dx * k)); hh = min(im.height - top, H * k)     # 표정 그림과 머리 크기가 같아지게 잘라서 찍는다
         save(redraw(n, im.resize((W * 2, round(hh / k * 2)), Image.Resampling.LANCZOS, (x, top, x + W * k, top + hh)), 4), out + '.png')
         for i, m in enumerate(MOODS):
-            x, y = i % 2 * W, i // 2 * H
+            x, y = i % 2 * W, i // 2 * (1190 - H if n in ROWS else H)
             p = sheet.crop((x + 2, y + 3, x + W - 2, y + H - 3)); save(redraw(n, p, 2), f'{out}_{m}.png')
