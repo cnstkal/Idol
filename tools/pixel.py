@@ -7,11 +7,12 @@ import numpy as np
 from PIL import Image
 
 SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun': 'aeac8f60', 'hwayoung': '0f4dbea1', 'yuchan': '6fe19dc3', 'junseo': '9e5d4b78', 'jaemin': 'afdcca51', 'designer': '0843a7ad', 'boss': 'aa9f1bca', 'chief': 'b49efdca', 'fanmanager2': 'ac2b530a', 'manager': 'fdabd1e4', 'haeyul': '44ff92d2', 'grandma': 'aa41c365', 'granddaughter': '4cada7c9', 'boyfriend': 'e3080850'}
-# 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치
+# 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치 (넷째 값은 위쪽 여백을 덜어낼 픽셀)
 SHEET = {
     'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
     'hwayoung': ('29e17249', 2.26, -42.9), 'jaemin': ('5e9bedb1', 2.45, -76.0), 'yuchan': ('f6751e10', 2.32, -53.4), 'junseo': ('a349b2f8', 2.26, -36.2),
     'boss': ('b6bf1bbe', 2.84, -130.6), 'chief': ('4f243ef9', 2.11, -12.7), 'designer': ('32dcec07', 2.20, -11.0), 'fanmanager2': ('2cea3399', 2.26, -38.4), 'manager': ('b3af4106', 2.20, -33.0),
+    'haeyul': ('b59018a5', 2.46, -81.2, 16), 'grandma': ('628d9ad1', 2.31, -44.5, 32), 'granddaughter': ('9e0b958c', 2.48, -92.0, 32), 'boyfriend': ('4bc6ff37', 2.33, -46.0, 22),
 }
 MOODS = ('happy', 'sad', 'angry', 'surprise')
 CELL, COLORS, CAP = 4, 40, 12
@@ -58,12 +59,17 @@ def redraw(name, im, cell=CELL):
     bg = np.median(np.concatenate([g[:60, :50].reshape(-1, 3), g[:60, -50:].reshape(-1, 3)]), 0)
     dist = np.abs(g - bg).sum(2)
     alpha = np.ones((h, w), bool)
+    girl = name == 'granddaughter'               # 회색 후드와 눈 흰자가 배경색과 비슷해 따로 지킨다
+    face = lambda ys, xs: girl and h * .36 < np.mean(ys) < h * .56 and abs(np.mean(xs) - w * .52) < w * .12
     for p in parts(dist < 30):
         ys, xs = zip(*p)
+        if face(ys, xs) or (girl and min(ys) > h * .6): continue
         edge = min(xs) == 0 or max(xs) == w - 1 or min(ys) == 0
         if edge or (name not in GRAY + ('jaemin',) and len(p) > 3 and max(ys) < h * .55 and np.mean([dist[i] for i in p]) < 20): alpha[ys, xs] = False
     for p in parts(alpha & (dist < 46)):         # 머리카락 고리 안쪽에 갇힌 배경
         ys, xs = zip(*p); m = np.mean([dist[i] for i in p])
+        if face(ys, xs): continue
+        if girl and h * .45 < min(ys) and max(ys) < h * .63 and len(p) > 3 and m < 27 and abs(np.mean(xs) - w * .52) > w * .12: alpha[ys, xs] = False
         if name != 'grandma' and max(ys) < h * .5 and (len(p) > 14 and m < 13 if name == 'jaeo' else len(p) > 8 and m < 27): alpha[ys, xs] = False
     if True:                                     # 머리 둘레에 남은 배경빛 점 벗겨내기
         yy, xx = np.mgrid[:h, :w]; away = (np.abs(xx - w * .52) > w * .16) | (yy < h * .22)
@@ -105,9 +111,9 @@ if __name__ == '__main__':
         if len(sys.argv) > 3 and n not in sys.argv[3:]: continue
         im, out = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'), f'{sys.argv[2]}/{n}'
         if n not in SHEET: save(redraw(n, im), out + '.png'); continue
-        f, s, dx = SHEET[n]; sheet = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'); W, H = sheet.width // 2, sheet.height // 2
-        k = 4 / s; x = max(0, min(im.width - W * k, -dx * k)); hh = min(im.height, H * k)     # 표정 그림과 머리 크기가 같아지게 잘라서 찍는다
-        save(redraw(n, im.resize((W * 2, round(hh / k * 2)), Image.Resampling.LANCZOS, (x, 0, x + W * k, hh)), 4), out + '.png')
+        f, s, dx, *top = SHEET[n]; top = top[0] if top else 0; sheet = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'); W, H = sheet.width // 2, sheet.height // 2
+        k = 4 / s; x = max(0, min(im.width - W * k, -dx * k)); hh = min(im.height - top, H * k)     # 표정 그림과 머리 크기가 같아지게 잘라서 찍는다
+        save(redraw(n, im.resize((W * 2, round(hh / k * 2)), Image.Resampling.LANCZOS, (x, top, x + W * k, top + hh)), 4), out + '.png')
         for i, m in enumerate(MOODS):
             x, y = i % 2 * W, i // 2 * H
             p = sheet.crop((x + 2, y + 3, x + W - 2, y + H - 3)); save(redraw(n, p, 2), f'{out}_{m}.png')
