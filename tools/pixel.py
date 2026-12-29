@@ -10,7 +10,8 @@ SRC = {'siheon': '77540cb2', 'jaeo': '8ca75dbd', 'gyubin': 'c64a3841', 'hyeonjun
        'senior': 'fc47dcd6', 'jinha': '3d6b236d', 'taeyul': '27821677', 'dojun': '3c5e3633', 'jidam': 'e6ee933f', 'ryuwon': '42885a76', 'igang': '76f8103e', 'seon': '12ec70ac',
        'ceo2': 'a7b3a2e2', 'mom_junseo': '1a382007', 'mom_siheon': '124c6b1e', 'stagedirector': '06e91932', 'doctor': 'c0c6077f', 'mc': '801192df', 'investor': '54456d41',
        'executive': '6b95be5c', 'trainee': '05ca788c', 'drummer': '9e43ff67', 'neighbor': '6b09adc0', 'fan': 'b57aef10', 'drunk': 'd7778507',
-       'yuri': '4d6cf79f', 'yugyeong': '36b4be07', 'haemin': '94167613', 'iro': 'da3ae10f', 'seohan': 'a8254a83', 'bonnie': '5b46adb5', 'jiyu': 'f2074bda', 'dain': '9a39a1cc', 'chaeyeong': 'a4723093'}
+       'yuri': '4d6cf79f', 'yugyeong': '36b4be07', 'haemin': '94167613', 'iro': 'da3ae10f', 'seohan': 'a8254a83', 'bonnie': '5b46adb5', 'jiyu': 'f2074bda', 'dain': '9a39a1cc', 'chaeyeong': 'a4723093',
+       'mom_seohan': '5a009d2f', 'haenyeo': 'e4677c37', 'dad_yugyeong': '5d431589', 'dad_bonnie': 'da03388c', 'composer': '789dc9a0', 'theater_owner': '51125909', 'intern': 'f20eaa22', 'producer': 'ad20437e'}
 # 표정 시트 파일과, 기본 그림을 시트 구도에 맞추는 배율과 위치 (넷째 값은 위쪽 여백을 덜어낼 픽셀)
 SHEET = {
     'siheon': ('e9887fc5', 2.21, -35.4), 'jaeo': ('54698bd7', 2.27, -38.6), 'gyubin': ('037cf128', 2.38, -59.5), 'hyeonjun': ('79ea0357', 2.40, -64.8),
@@ -21,6 +22,7 @@ SHEET = {
     'taeyul': ('d4aec382', 2.25, -42.8, 4), 'jinha': ('e9c1f3c0', 2.29, -36.6), 'senior': ('2d645f94', 2.22, -31.1), 'seon': ('bd53df38', 2.28, -41.0),
     'yugyeong': ('e78bb07b', 2.33, -55.9, 8), 'yuri': ('6909dcb1', 2.265, -34.0, 28), 'iro': ('fe5f7aff', 2.24, -36.0), 'haemin': ('714060e0', 2.28, -47.9, 6), 'bonnie': ('4af3065d', 2.36, -55.0, 28),
     'seohan': ('b51c5dc7', 2.27, -45.4, 4), 'chaeyeong': ('d1d5b2c4', 2.29, -48.1), 'dain': ('fb7e12c5', 2.39, -54.2, 20), 'jiyu': ('b0f1b74a', 2.29, -47.0, 6),
+    'intern': ('af0e772f', 2.2, -36.0, -22), 'producer': ('1d568234', 2.3, -66.0, -45),
 }
 ROWS = {'yuri': 592, 'iro': 591, 'bonnie': 592, 'dain': 591}   # 칸 아래에 배경 띠가 남은 시트: 그림이 끝나는 높이. 아랫줄은 1190에서 끝난다
 MOODS = ('happy', 'sad', 'angry', 'surprise')
@@ -28,7 +30,7 @@ CELL, COLORS, CAP = 4, 40, 12
 INK = (28, 22, 44)
 GRAY = ('jaeo', 'grandma', 'jinha')                       # 머리색이 배경과 비슷해 안쪽을 비우면 안 되는 인물
 
-LONG = ('yuri', 'yugyeong', 'haemin', 'iro', 'seohan', 'jiyu', 'bonnie', 'dain', 'chaeyeong')   # 긴 머리: 어깨 근처 머리카락 고리 속 배경도 비운다
+LONG = ('yuri', 'yugyeong', 'haemin', 'iro', 'seohan', 'jiyu', 'bonnie', 'dain', 'chaeyeong', 'intern', 'producer', 'composer', 'mom_seohan')   # 긴 머리: 어깨 근처 머리카락 고리 속 배경도 비운다
 
 def grid(im, CELL):
     a = np.asarray(im.convert('RGB')).astype(int)
@@ -109,7 +111,7 @@ def redraw(name, im, cell=CELL):
         if len(p) < 60 and .395 < np.mean(xs) / w < .635 and .3 < np.mean(ys) / h < .43: alpha[ys, xs] = True
         x, y = np.mean(xs) / w, np.mean(ys) / h  # 여자 팀은 눈이 조금 더 낮고, 진주나 은 귀걸이도 배경색과 비슷하다
         if name in LONG and ((len(p) < 60 and .395 < x < .66 and .3 < y < .47) or (name not in ('iro', 'bonnie') and len(p) < 22 and .355 < x < .69 and .42 < y < .52)): alpha[ys, xs] = True
-    box = {'ceo2': (.3, .7, .4, .7), 'doctor': (.2, .8, .42, .8), 'investor': (.3, .7, .04, .4), 'haemin': (.36, .43, .42, .5), 'seohan': (.36, .43, .42, .5)}.get(name)
+    box = {'haenyeo': (.3, .75, 0, .2), 'intern': (.28, .85, .52, 1.01), 'composer': (.25, .75, .48, .8), 'ceo2': (.3, .7, .4, .7), 'doctor': (.2, .8, .42, .8), 'investor': (.3, .7, .04, .4), 'haemin': (.36, .43, .42, .5), 'seohan': (.36, .43, .42, .5)}.get(name)
     for p in parts(~alpha) if box else ():       # 흰 셔츠, 가운, 흰머리, 은 귀걸이에 난 구멍 메우기
         ys, xs = zip(*p)
         if min(xs) > w * box[0] and max(xs) < w * box[1] and min(ys) > h * box[2] and max(ys) < h * box[3]: alpha[ys, xs] = True
@@ -140,6 +142,8 @@ if __name__ == '__main__':
         im, out = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'), f'{sys.argv[2]}/{n}'
         if n not in SHEET: save(redraw(n, im), out + '.png'); continue
         f, s, dx, *top = SHEET[n]; top = top[0] if top else 0; sheet = Image.open(f'{sys.argv[1]}/{f}-image.png').convert('RGB'); W, H = sheet.width // 2, ROWS.get(n, sheet.height // 2)
+        if top < 0:                              # 시트 쪽 머리 위 여백이 더 넓으면 배경색을 덧댄다
+            pad = Image.new('RGB', (im.width, im.height - top), im.getpixel((5, 5))); pad.paste(im, (0, -top)); im, top = pad, 0
         k = 4 / s; x = max(0, min(im.width - W * k, -dx * k)); hh = min(im.height - top, H * k)     # 표정 그림과 머리 크기가 같아지게 잘라서 찍는다
         save(redraw(n, im.resize((W * 2, round(hh / k * 2)), Image.Resampling.LANCZOS, (x, top, x + W * k, top + hh)), 4), out + '.png')
         for i, m in enumerate(MOODS):

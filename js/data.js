@@ -1,30 +1,30 @@
 // 게임 데이터: 후보, 스케줄, 곡, 내 행동
 const STATS = { vo: '보컬', da: '댄스', st: '끼', vi: '비주얼' };
 
-// look: 임시 도트 색 / s: 시작 능력치 / g: 성장 배율(숨은 잠재력)
+// s: 시작 능력치 / g: 성장 배율(숨은 잠재력)
 const CANDIDATES = [
-  { id: 'siheon', name: '문시헌', born: '06', tag: '리더, 메인보컬', s: { vo: 56, da: 48, st: 36, vi: 66 }, g: { vo: 1.15, da: 1.05, st: 1, vi: 1 }, mental: 72, look: { hair: '#2b2430', skin: '#ffe2d2' } },
-  { id: 'jaeo', name: '김재오', born: '08', tag: '메인래퍼, 작곡', s: { vo: 40, da: 34, st: 38, vi: 54 }, g: { vo: 1.05, da: 1, st: 1.05, vi: 1 }, mental: 58, look: { hair: '#b4b0ba', skin: '#ffe2d2' } },
-  { id: 'jaemin', name: '서재민', born: '09', tag: '리드보컬, 팬서비스', s: { vo: 44, da: 22, st: 50, vi: 50 }, g: { vo: 1.1, da: 1, st: 1.1, vi: 1 }, mental: 66, look: { hair: '#8f7f98', skin: '#ffe2d2' } },
-  { id: 'yuchan', name: '김유찬', born: '09', tag: '서브댄서, 서브보컬', s: { vo: 26, da: 46, st: 40, vi: 42 }, g: { vo: 1, da: 1.1, st: 1.05, vi: 1 }, mental: 62, look: { hair: '#5a3028', skin: '#ffe2d2' } },
-  { id: 'gyubin', name: '임규빈', born: '08', tag: '서브보컬, 평화 담당', s: { vo: 48, da: 20, st: 28, vi: 46 }, g: { vo: 1.15, da: 0.95, st: 1, vi: 1 }, mental: 74, look: { hair: '#7a5648', skin: '#ffe2d2' } },
-  { id: 'hwayoung', name: '정화영', born: '09', tag: '올라운더, 예능 담당', s: { vo: 38, da: 38, st: 58, vi: 38 }, g: { vo: 1.05, da: 1.05, st: 1.1, vi: 1 }, mental: 74, look: { hair: '#e0593a', skin: '#ffe2d2' } },
-  { id: 'junseo', name: '임준서', born: '10', tag: '막내, 메인래퍼', s: { vo: 28, da: 28, st: 48, vi: 46 }, g: { vo: 1.1, da: 1.1, st: 1.1, vi: 1.05 }, mental: 60, look: { hair: '#e0b57c', skin: '#ffe2d2' } },
-  { id: 'hyeonjun', name: '차현준', born: '09', tag: '센터, 메인댄서', s: { vo: 20, da: 58, st: 14, vi: 88 }, g: { vo: 0.95, da: 1.15, st: 0.95, vi: 1 }, mental: 46, look: { hair: '#1c1826', skin: '#ffe2d2' } },
-  { id: 'haeyul', name: '정해율', born: '08', tag: '연습생', s: { vo: 40, da: 36, st: 34, vi: 52 }, g: { vo: 1, da: 1, st: 1, vi: 1 }, mental: 60, look: { hair: '#54382c', skin: '#ffe2d2' } },
+  { id: 'siheon', name: '문시헌', born: '06', tag: '리더, 메인보컬', s: { vo: 56, da: 48, st: 36, vi: 66 }, g: { vo: 1.15, da: 1.05, st: 1, vi: 1 }, mental: 72 },
+  { id: 'jaeo', name: '김재오', born: '08', tag: '메인래퍼, 작곡', s: { vo: 40, da: 34, st: 38, vi: 54 }, g: { vo: 1.05, da: 1, st: 1.05, vi: 1 }, mental: 58 },
+  { id: 'jaemin', name: '서재민', born: '09', tag: '리드보컬, 팬서비스', s: { vo: 44, da: 22, st: 50, vi: 50 }, g: { vo: 1.1, da: 1, st: 1.1, vi: 1 }, mental: 66 },
+  { id: 'yuchan', name: '김유찬', born: '09', tag: '서브댄서, 서브보컬', s: { vo: 26, da: 46, st: 40, vi: 42 }, g: { vo: 1, da: 1.1, st: 1.05, vi: 1 }, mental: 62 },
+  { id: 'gyubin', name: '임규빈', born: '08', tag: '서브보컬, 평화 담당', s: { vo: 48, da: 20, st: 28, vi: 46 }, g: { vo: 1.15, da: 0.95, st: 1, vi: 1 }, mental: 74 },
+  { id: 'hwayoung', name: '정화영', born: '09', tag: '올라운더, 예능 담당', s: { vo: 38, da: 38, st: 58, vi: 38 }, g: { vo: 1.05, da: 1.05, st: 1.1, vi: 1 }, mental: 74 },
+  { id: 'junseo', name: '임준서', born: '10', tag: '막내, 메인래퍼', s: { vo: 28, da: 28, st: 48, vi: 46 }, g: { vo: 1.1, da: 1.1, st: 1.1, vi: 1.05 }, mental: 60 },
+  { id: 'hyeonjun', name: '차현준', born: '09', tag: '센터, 메인댄서', s: { vo: 20, da: 58, st: 14, vi: 88 }, g: { vo: 0.95, da: 1.15, st: 0.95, vi: 1 }, mental: 46 },
+  { id: 'haeyul', name: '정해율', born: '08', tag: '연습생', s: { vo: 40, da: 36, st: 34, vi: 52 }, g: { vo: 1, da: 1, st: 1, vi: 1 }, mental: 60 },
 ];
 
 // 여자 팀 아홉 명. 순서대로 대본의 g1~g9다
 const GIRLS = [
-  { id: 'yuri', name: '신유리', born: '09', tag: '리더, 다른 회사 연습생 출신', intro: '아이돌이 너무 좋아서 아이돌이 되기로 했다. 새침해 보이는데 허당이다.', s: { vo: 48, da: 48, st: 40, vi: 72 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 62, look: { hair: '#1f1a24', skin: '#ffe9dd', top: '#d9598c' } },
-  { id: 'yugyeong', name: '고유경', born: '09', tag: '부잣집 딸', intro: '더 큰 회사도 갈 수 있었는데 굳이 여기로 왔다. 이유는 말 안 한다.', s: { vo: 50, da: 36, st: 34, vi: 60 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 66, look: { hair: '#6b4632', skin: '#ffe6d6', top: '#d9598c' } },
-  { id: 'haemin', name: '강해민', born: '09', tag: '바다에서 온 전직 키즈돌', intro: '열두 살에 데뷔해서 열세 살에 끝났다. 바다로 돌아갔다가 다시 올라왔다.', s: { vo: 42, da: 50, st: 52, vi: 46 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 60, look: { hair: '#3a2c28', skin: '#eec3a4', top: '#d9598c' } },
-  { id: 'iro', name: '곽이로', born: '10', tag: '연습량 1등', intro: '제일 잘하지는 않는다. 제일 많이 한다. 어릴 때부터 꿈이 하나였다.', s: { vo: 28, da: 30, st: 48, vi: 44 }, g: { vo: 1.05, da: 1.15, st: 1.05, vi: 1 }, mental: 72, look: { hair: '#c77b4a', skin: '#ffe0cc', top: '#d9598c' } },
-  { id: 'seohan', name: '차서한', born: '10', tag: '피아노 전공', intro: '서울에서 피아노만 치다가 이사 간 동네에서 이로를 만났다.', s: { vo: 56, da: 22, st: 28, vi: 50 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 54, look: { hair: '#26222e', skin: '#ffece2', top: '#d9598c' } },
-  { id: 'jiyu', name: '범지유', born: '10', tag: '이로의 소꿉친구', intro: '사람을 좋아하고, 사람들도 지유를 좋아한다. 언니들이 특히.', s: { vo: 34, da: 52, st: 54, vi: 50 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 76, look: { hair: '#4a3a34', skin: '#f6d8c0', top: '#d9598c' } },
-  { id: 'bonnie', name: '보니', born: '11', tag: '산골에서 온 순박한 얼굴', intro: '본명은 김순영. 부모님은 훈장님 같은 분들이다. 친척이 이 얼굴로 아이돌 안 하면 죄라고 했다.', s: { vo: 40, da: 24, st: 26, vi: 76 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 58, look: { hair: '#1c1a20', skin: '#ffe4d4', top: '#d9598c' } },
-  { id: 'dain', name: '최다인', born: '11', tag: '낯가림, 무대 체질', intro: '눈도 못 마주치는데 음악이 나오면 다른 사람이 된다.', s: { vo: 40, da: 44, st: 50, vi: 52 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 46, look: { hair: '#b07a52', skin: '#ffe9dd', top: '#d9598c' } },
-  { id: 'chaeyeong', name: '백채영', born: '11', tag: '팬들의 친구', intro: '혼자만 다른 잡지에서 나온 사람 같다. 팬이랑 제일 빨리 친구가 된다.', s: { vo: 38, da: 42, st: 60, vi: 62 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 64, look: { hair: '#c9c0d8', skin: '#fff0e6', top: '#d9598c' } },
+  { id: 'yuri', name: '신유리', born: '09', tag: '리더, 다른 회사 연습생 출신', intro: '아이돌이 너무 좋아서 아이돌이 되기로 했다. 새침해 보이는데 허당이다.', s: { vo: 48, da: 48, st: 40, vi: 72 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 62 },
+  { id: 'yugyeong', name: '고유경', born: '09', tag: '부잣집 딸', intro: '더 큰 회사도 갈 수 있었는데 굳이 여기로 왔다. 이유는 말 안 한다.', s: { vo: 50, da: 36, st: 34, vi: 60 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 66 },
+  { id: 'haemin', name: '강해민', born: '09', tag: '바다에서 온 전직 키즈돌', intro: '열두 살에 데뷔해서 열세 살에 끝났다. 바다로 돌아갔다가 다시 올라왔다.', s: { vo: 42, da: 50, st: 52, vi: 46 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 60 },
+  { id: 'iro', name: '곽이로', born: '10', tag: '연습량 1등', intro: '제일 잘하지는 않는다. 제일 많이 한다. 어릴 때부터 꿈이 하나였다.', s: { vo: 28, da: 30, st: 48, vi: 44 }, g: { vo: 1.05, da: 1.15, st: 1.05, vi: 1 }, mental: 72 },
+  { id: 'seohan', name: '차서한', born: '10', tag: '피아노 전공', intro: '서울에서 피아노만 치다가 이사 간 동네에서 이로를 만났다.', s: { vo: 56, da: 22, st: 28, vi: 50 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 54 },
+  { id: 'jiyu', name: '범지유', born: '10', tag: '이로의 소꿉친구', intro: '사람을 좋아하고, 사람들도 지유를 좋아한다. 언니들이 특히.', s: { vo: 34, da: 52, st: 54, vi: 50 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 76 },
+  { id: 'bonnie', name: '보니', born: '11', tag: '산골에서 온 순박한 얼굴', intro: '본명은 김순영. 부모님은 훈장님 같은 분들이다. 친척이 이 얼굴로 아이돌 안 하면 죄라고 했다.', s: { vo: 40, da: 24, st: 26, vi: 76 }, g: { vo: 1.1, da: 1, st: 1.05, vi: 1 }, mental: 58 },
+  { id: 'dain', name: '최다인', born: '11', tag: '낯가림, 무대 체질', intro: '눈도 못 마주치는데 음악이 나오면 다른 사람이 된다.', s: { vo: 40, da: 44, st: 50, vi: 52 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 46 },
+  { id: 'chaeyeong', name: '백채영', born: '11', tag: '팬들의 친구', intro: '혼자만 다른 잡지에서 나온 사람 같다. 팬이랑 제일 빨리 친구가 된다.', s: { vo: 38, da: 42, st: 60, vi: 62 }, g: { vo: 1.05, da: 1.1, st: 1.05, vi: 1 }, mental: 64 },
 ];
 
 // 선배 그룹은 모두 가상의 인물이다. 이름을 바꾸려면 여기만 고치면 된다
