@@ -14,6 +14,8 @@ SHEET = {
     'hwayoung': ('29e17249', 2.26, -42.9), 'jaemin': ('5e9bedb1', 2.45, -76.0), 'yuchan': ('f6751e10', 2.32, -53.4), 'junseo': ('a349b2f8', 2.26, -36.2),
     'boss': ('b6bf1bbe', 2.84, -130.6), 'chief': ('4f243ef9', 2.11, -12.7), 'designer': ('32dcec07', 2.20, -11.0), 'fanmanager2': ('2cea3399', 2.26, -38.4), 'manager': ('b3af4106', 2.20, -33.0),
     'haeyul': ('b59018a5', 2.46, -81.2, 16), 'grandma': ('628d9ad1', 2.31, -44.5, 32), 'granddaughter': ('9e0b958c', 2.48, -92.0, 32), 'boyfriend': ('4bc6ff37', 2.33, -46.0, 22),
+    'igang': ('c78e2ed9', 2.12, -14.8), 'ryuwon': ('c388f9d3', 2.31, -57.8, 4), 'jidam': ('6c271209', 2.24, -40.3, 4), 'dojun': ('b29d71c2', 2.29, -61.8, 6),
+    'taeyul': ('d4aec382', 2.25, -42.8, 4), 'jinha': ('e9c1f3c0', 2.29, -36.6), 'senior': ('2d645f94', 2.22, -31.1), 'seon': ('bd53df38', 2.28, -41.0),
 }
 MOODS = ('happy', 'sad', 'angry', 'surprise')
 CELL, COLORS, CAP = 4, 40, 12
@@ -86,6 +88,9 @@ def redraw(name, im, cell=CELL):
             if len(x): alpha[y, x.min():x.max() + 1] = True
     for p in parts(alpha):                       # 떨어져 나온 점 지우기
         if len(p) < 40: ys, xs = zip(*p); alpha[ys, xs] = False
+    for p in parts(~alpha):                      # 배경색과 비슷해 같이 지워진 눈 흰자 되살리기
+        ys, xs = zip(*p)
+        if len(p) < 60 and .395 < np.mean(xs) / w < .635 and .3 < np.mean(ys) / h < .43: alpha[ys, xs] = True
     g = flat(g, alpha)
     out = np.zeros((h + CAP, w, 4), 'uint8'); out[CAP:, :, :3] = g; out[CAP:, :, 3] = alpha * 255
     xs = np.nonzero(alpha[0])[0]                 # 잘린 정수리 이어 그리기
