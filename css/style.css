@@ -86,6 +86,7 @@ input[type=text] { width: 100%; padding: 10px 12px; border: 2px solid var(--ink)
 .vn[data-bg=village] { background-color: #bfe0ee; } .vn[data-bg=village]::before { background: #6f9a4c; }
 .vn[data-bg=booth] { background-color: #5a4a5e; } .vn[data-bg=booth]::before { background: #3a2f42; }
 .vn[style*=url]::before { display: none; }
+@media (min-width: 761px) { .vn[style*=url] { background-size: 760px auto; background-position: center 42%; background-repeat: no-repeat; background-color: #14122a; } }
 .vn .who { position: relative; width: min(328px, 92vw); height: min(312px, 42dvh); }
 .box { position: relative; width: min(760px, 100%); max-height: 62dvh; overflow: auto; background: #fff; border: 3px solid var(--ink); padding: 14px 18px 18px; min-height: max(168px, 32dvh); margin-bottom: max(12px, env(safe-area-inset-bottom)); }
 @media (max-width: 760px) { .box { border-width: 3px 0 0; margin: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); } }

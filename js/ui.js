@@ -48,6 +48,7 @@ async function play(steps, ctx = {}, bg = 'office') {
   const idOf = who => role(who) || (ctx[who] && cand(ctx[who]) ? ctx[who] : who);
   const warm = list => list.forEach(s => {
     if (Array.isArray(s)) { if (s[0] !== 'me') preload(idOf(s[0]), s[2]); }
+    else if (s.bg) preloadBg(s.bg);
     else if (s.c) s.c.forEach(c => warm(c[2] || []));
   });
   const show = async (who, text, mood, fx = []) => {
